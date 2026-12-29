@@ -2,9 +2,23 @@
 
 Hardware research archive, reproducible same-boot A/B benchmarks, and diagnostic patches from deep silicon/firmware testing on an **NVIDIA GeForce RTX 3080 Ti Founders Edition (`GA102`, `10de:2208`, SUBSYS `153510DE`, VBIOS `94.02.71.00.ca`)**.
 
-![RTX 3080 Ti FE Verified Same-Boot A/B Results](results/ga102-3080ti-fe-results.svg)
+![RTX 3080 Ti FE Verified Zero-Flash Unlock Stack](results/ga102-3080ti-fe-results.svg)
 
-> **Zero NVIDIA binaries:** This repository contains **only** text reports, sanitized JSON telemetry, Python benchmark scripts, SVG charts, and source-code patches. No `.rom`, `.bin`, `.efi`, `.sys`, or NVIDIA firmware artifacts are included. All experiments were strictly volatile (zero `FUSE_WDATA`, zero `CMD_WRITE`, zero OTP writes, zero EEPROM flashing).
+> **Zero NVIDIA binaries:** This repository contains **only** text reports, sanitized JSON telemetry, Python benchmark scripts, SVG charts, and source-code patches. No `.rom`, `.bin`, `.efi`, `.sys`, or NVIDIA firmware artifacts are included. All experiments were strictly volatile (zero `CMD_WRITE`, zero `FUSEPS18_CTRL`, zero OTP writes, zero EEPROM flashing).
+
+---
+
+## Headline Wins & Power Limit Increase (`350 W / 400 W → 500 W` + Stage-2 `330 A` OCP + `1.125 V`)
+
+> **Zero-Flash Power & Voltage Ceiling Breakthrough:** Raising the RTX 3080 Ti FE's factory power wall from **`350 W` default / `400 W` max → `500 W`** via zero-flash VIX (`ampere-relocated-v1`, keeping PCIe slot stock `66/78 W`), then lifting Stage-2 NVVDD BA OCP (**`243/270 A → 300/330 A`**), NVVDD power threshold (**`93.75/107 W → 110/125 W`**), and per-connector current (**`16.0/19.2 A → 19.0/21.5 A`**) alongside pure-NVAPI **`1.125 V`** (`0x87C55C8A`) unlocked sustained **`2,115–2,235 MHz`** gaming (`456.5 W`, 85 min continuous with `0` crashes) and **`498.8 W` / `352.0 A`** Full 4-Way Stack compute (**`147.11 TF`** peak / **`138.13 TF`** `2×` BF16).
+
+| Verified Unlock Layer | Stock Ceiling | Unlocked Ceiling / Setting | Verified Real-World Impact (Zero Flash · `0 ms` HW Slowdown) |
+| --- | --- | --- | --- |
+| **Zero-Flash Power + Stage-2 OCP + `1.125 V` NVAPI** | `350 W` def / `400 W` max · `243/270 A` OCP · `93.75/107 W` NVVDD · `16/19.2 A` 8-pin · `1.081 V` VRel | **`500 W` TGP** · **`300/330 A` OCP** · **`110/125 W` NVVDD** · **`19/21.5 A` 8-pin** · **`1.125 V`** (`0x87C55C8A`, `0.5 s` watchdog; PCIe slot stock `66/78 W`) | **Gaming (GTA 6):** `~1,950 MHz @ 400 W` → **`2,115–2,160 MHz` sustained (`2,235 MHz` peak)**, `456.5 W` (`HV0 393.3 W`, `8-pin #2 208.0 W`); **85-min continuous @ ≤`1.125 V`** (`10,185` polls, `3,439 >1.081 V`, `3,186 >1.100 V`, peaks `85.5/91.8/89.5 °C`, `0` crashes, `0` trips) · **Compute:** `498.8 W` sustained, `ch19 = 352.03 A`, `ch18 = 97.70 W`, `ch6 = 19.70 A`, **`147.11 TF`** Stage-2 peak (`+17.5%`) / **`30.37 TF`** FP32 (`+20.4%`) |
+| **Full 4-Way Stack `cuBLAS 13` (`8192×8192`)** | Pre-Stage2 `270 A` OCP (`-300 MHz` V/F trough) | `2×` Tensor + Quadro `0x823808` + Stage-2 `500 W / 330 A` + `1.125 V` (stock `9501 MHz` VRAM) | **`139.69 TF`** `const FP16` (`+11.6%`), **`138.13 TF`** `const BF16 2×` (`+16.3%`), **`131.78 TF`** `const FP16_FP32acc 2×` (`+14.0%`, `ch19=352.03 A`), **`130.56 TF`** `rand FP16 @ 498.3 W` (`+8.3%`), **`65.10 TF`** `rand TF32 2×` (`+14.6%` vs Step 1) |
+| **`2×` Tensor Core Unlock (`SS0/SS1`)** | Half-rate FP32-acc (`READOUT_1 = 0x00400080`) | `SS0 = 0x88888888`, `SS1 = 0x8` (`READOUT_1 = 0x0`) | Same-boot A/B (`500 W`): **`BF16 68.5 → 113.2 TF` (`2.05×/clk`)**, **`FP16 68.4 → 105.5 TF` (`1.88×/clk`)**, **`TF32 39.3 → 60.8 TF` (`2.01×/clk`)** |
+| **Quadro Hardware OpenGL (`0x823808`)** | `READOUT_0 = 0x233` (`SMOOTHLINE=C3`, `TWOSIDED=C3`) | `quadro = true` (`0x823808 = 0x03900888`, `READOUT_0 = 0x300`, consumer `621.47`) | **`27.95×`** `GL_LINE_SMOOTH`, **`25.68×`** `GL_LIGHT_MODEL_TWO_SIDE`, **`30.50×`** combined CAD wireframe (upstream PR `#372` merged + extended to Turing `0x409654`) |
+| **`621.47` Kernel-RM Registry Tweaks** | Stock `nvlddmkm.sys` defaults | **`RML2MaxWaysSysmem = 0`**, **`RmSetPCIERelaxedOrdering = 1`**, **`RMForceStaticBar1 = 2`** | Reserves **100% of 6 MiB L2 for VRAM**, enables safe PCIe relaxed ordering & auto static BAR1 (verified directly in installed `621.47` `nvlddmkm.sys`, 1-click undo) |
 
 ---
 
@@ -13,15 +27,16 @@ Hardware research archive, reproducible same-boot A/B benchmarks, and diagnostic
 1. **`physicsdolphin/nv-uefi-unlocker` — Pull Request `#372` (Merged `70bea33d`, extended to Turing `0x409654` in `842e9fb9`):**
    https://github.com/physicsdolphin/nv-uefi-unlocker/pull/372
    Adds opt-in, default-OFF Ampere/Ada Quadro hardware-graphics override (`quadro` in `\tx.ini` / `\tx-quadro.txt`, `0x823808 = 0x03900888` behind the already-opened `FEAT_OVR_PLM 0x823804`), `sim` behavioral model + 7 scenario tests (`t49`–`t55`), and read-only `ssdiag` `FEAT_READOUT_0` (`0x823814`) decode. Upstream subsequently extended this path to Turing 20-series (`0x409654`, RTX 2070 `26–36×`) and credited `#373`/`#372` in `docs/credits.md`.
-2. **`physicsdolphin/nv-uefi-unlocker` — Issue `#169` Comment:**
-   https://github.com/physicsdolphin/nv-uefi-unlocker/issues/169#issuecomment-8168575759
-   GA102 Windows OVR probe (`ssdiag --ovr-race`), deep fuse-controller Rounds 3–9 (`DEBUGCTRL` 11-bit mask `0x0001f89d`, selective `0x821058=1` resense gating, 24 KiB window diff, raw OTP/FF/IFF & downstream `PGRAPH` audit), and live Quadro `0x823808` discovery.
+2. **`physicsdolphin/nv-uefi-unlocker` — Issue `#169` Comments:**
+   - Rounds 3–9 + Quadro `0x823808` discovery: https://github.com/physicsdolphin/nv-uefi-unlocker/issues/169#issuecomment-8168575759
+   - GA102 fuse/PLM follow-up: https://github.com/physicsdolphin/nv-uefi-unlocker/issues/169#issuecomment-8173854297
+   - Round 10 clean `SW-IFF` (`0x820088`) falsification at `DSOV = 1`: https://github.com/physicsdolphin/nv-uefi-unlocker/issues/169#issuecomment-8177155243
 3. **`physicsdolphin/nv-uefi-unlocker` — Hardware Report `#373`:**
    https://github.com/physicsdolphin/nv-uefi-unlocker/issues/373
    Full compatibility report for Gigabyte X570 AORUS ELITE WIFI (`F41a`) + Ryzen 7 5800X3D + Win11 26H2 (`621.47` LEGACY) + Secure Boot ON (MOK) + ReBAR 16 GiB, same-boot `2×` Tensor & Quadro A/B benchmarks, and sanitized `compat-profile.json`.
 4. **`Panchovix/nvidia-vbios-vix-editor` — Ampere Hardware Validation `#51`:**
-   https://github.com/Panchovix/nvidia-vbios-vix-editor/issues/51
-   First desktop Ampere (`GA102`) hardware validation of `ampere-relocated-v1`, raised `power_max_w` (`450 W` / `500 W`), `connector_1/2/sum` power limits, and Stage-2 OCP / current policies (`nvvdd_output_ocp 300/330 A`, `nvvdd_power_threshold 110/125 W`, `connector_1/2_current 19.0/21.5 A`) paired with pure-NVAPI `1.125 V`.
+   - Stage-1 `450 W / 500 W` + `connector_1/2/sum` validation: https://github.com/Panchovix/nvidia-vbios-vix-editor/issues/51
+   - Stage-2 OCP (`300/330 A`, `110/125 W`, `19.0/21.5 A`) + Pure-NVAPI `1.125 V` follow-up: https://github.com/Panchovix/nvidia-vbios-vix-editor/issues/51#issuecomment-8176088929
 
 ---
 
