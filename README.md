@@ -18,6 +18,8 @@ Hardware research archive, reproducible same-boot A/B benchmarks, and diagnostic
 | **Full 4-Way Stack `cuBLAS 13` (`8192×8192`)** | Pre-Stage2 `270 A` OCP (`-300 MHz` V/F trough) | `2×` Tensor + Quadro `0x823808` + Stage-2 `500 W / 330 A` + `1.125 V` (stock `9501 MHz` VRAM) | **`139.69 TF`** `const FP16` (`+11.6%`), **`138.13 TF`** `const BF16 2×` (`+16.3%`), **`131.78 TF`** `const FP16_FP32acc 2×` (`+14.0%`, `ch19=352.03 A`), **`130.56 TF`** `rand FP16 @ 498.3 W` (`+8.3%`), **`65.10 TF`** `rand TF32 2×` (`+14.6%` vs Step 1) |
 | **`2×` Tensor Core Unlock (`SS0/SS1`)** | Half-rate FP32-acc (`READOUT_1 = 0x00400080`) | `SS0 = 0x88888888`, `SS1 = 0x8` (`READOUT_1 = 0x0`) | Same-boot A/B (`500 W`): **`BF16 68.5 → 113.2 TF` (`2.05×/clk`)**, **`FP16 68.4 → 105.5 TF` (`1.88×/clk`)**, **`TF32 39.3 → 60.8 TF` (`2.01×/clk`)** |
 | **Quadro Hardware OpenGL (`0x823808`)** | `READOUT_0 = 0x233` (`SMOOTHLINE=C3`, `TWOSIDED=C3`) | `quadro = true` (`0x823808 = 0x03900888`, `READOUT_0 = 0x300`, consumer `621.47`) | **`27.95×`** `GL_LINE_SMOOTH`, **`25.68×`** `GL_LIGHT_MODEL_TWO_SIDE`, **`30.50×`** combined CAD wireframe (upstream PR `#372` merged + extended to Turing `0x409654`) |
+| **Hidden `XBARCLK` / L2 / `SYSCLK` / `VIDCLK` Unlock (`0xD14B69CF`)** | Stranded at `1,860 MHz` (`SYS 1,650`, hidden in Afterburner) | **`XBAR +210 MHz`** (`2,055–2,060.55 MHz` HW, Rail 1 `MSVDD` stock `1.08125 V`, zero VBIOS edit) | **6 MiB L2 Read `+7.4–12.4%`** (`2,080–2,163 GB/s`), **L2 Latency `-11.3%`** (`275.43 ns`), **pure-`XBAR` `cuBLAS 13` `+3.28–3.30%`** (`+3.92 TF`, `<5 W` delta), `MSVDD <= 83.46 A` (`<62%` of `135 A` Row 18), `0` errors |
+| **EDCC-Safe GDDR6X `>1 TB/s` & `thermPol[2] 90 °C`** | Stock `9,502 MHz` (`912.2 GB/s` theo) · `83 °C` acoustic cap | **`+1,050 MHz` daily** (`1,012.9 GB/s` theo; peak clean `+1,200 MHz`) · **`thermPol[2] 90 °C`** (`0x34C0B13D`) | **Peak clean `+16.0%` real BW** (`721.5–741.7 GB/s`; 6-way Triad **`762.76 GB/s`, `+18.8%`**); caught **silent `-70%` to `-73%` PAM4/EDCC cliff at `+1,500 MHz`** (`192.6–227.5 GB/s`, `0` CRC errors!); removes `83 °C` clipping (`93/95/98 °C` untouched) |
 | **`621.47` Kernel-RM Registry Tweaks** | Stock `nvlddmkm.sys` defaults | **`RML2MaxWaysSysmem = 0`**, **`RmSetPCIERelaxedOrdering = 1`**, **`RMForceStaticBar1 = 2`** | Reserves **100% of 6 MiB L2 for VRAM**, enables safe PCIe relaxed ordering & auto static BAR1 (verified directly in installed `621.47` `nvlddmkm.sys`, 1-click undo) |
 
 ---
@@ -89,6 +91,13 @@ Full write-up in [`reports/round10-swiff-and-kernel-audit.md`](reports/round10-s
 - **Clean GA102 `SW-IFF` (`0x820088`) falsification at `DSOV = 1`:** Caught 3 concrete bugs in prior community GA104 Phase 4 tests (`0x8200e0`/`0x8200f4` left locked, 63 premature FLRs, no pre-FLR `CMD_READ`), then executed a valid zero-OTP canary with all 4 `NV_FUSE` PLMs open (`0xffffffff`). `IFF_RECORD (0x820050)` accepted `0x023f021c` and `0x820088` latched `0x1`, yet all 3 latch orders returned `0x00000000` on `CMD_READ(540)` (`SRAM_BLOCKED_AT_DSOV1`) — closing `SW-IFF` definitively alongside decrypted stock `FWSEC`/`DEVINIT` (`0` fuse-override refs), all 22/22 `NV_FUSE` PLMs (`0` exclude SEC2 bit 2), and `PPRIV_GPC` combinational `0xbadf1300`.
 - **Static audit of installed Windows `621.47` LEGACY `nvlddmkm.sys` (`1,099` `RM*` keys, `1,232` `NV2080` RM handlers):** Verified zero-risk kernel registry wins (`RML2MaxWaysSysmem = 0` locking 100% of 6 MiB L2 for VRAM, `RmSetPCIERelaxedOrdering = 1`, `RMForceStaticBar1 = 2`), while busting kernel myths (`RMDisableFeatureDisablement`, `RmEmulationQuadro`, `0` `RMFloorsweep*` keys, `PAGE_K` TCC DevID whitelist blocking `0x2208`, and `0x2080e61b` enforcing VBIOS `limitMax`).
 
+### 6. Hidden `XBARCLK` / L2 / `SYSCLK` / `VIDCLK` Unlock, GDDR6X PAM4/EDCC Rollover & Bit-Exact Silicon Closure
+Full write-up in [`reports/xbarclk-gddr6x-and-silicon-closure.md`](reports/xbarclk-gddr6x-and-silicon-closure.md), sanitized telemetry in [`results/bench-xbarclk-gddr6x-6way-20261229.json`](results/bench-xbarclk-gddr6x-6way-20261229.json), and unified tuner in [`tools/ga102_silicon_tuner.py`](tools/ga102_silicon_tuner.py):
+- **Pure-NVAPI `XBARCLK` unlock (`0xF58938F5 → 0xD14B69CF`, RM `0x2080D01C`, byte offset `0x534`, zero VBIOS edit):** `BIT C+0x0C` proves `XBAR` runs on **Rail 1 `MSVDD`** (stock `1.08125 V`, independent of `NVVDD`) and drives `VID (93%)`, `SYS (89%)`, `HOST (99%)`, and the 6 MiB L2 fabric. Direct HW counter `0x527FC458` confirmed `+30 MHz` canary (`XBAR 1,856.89 → 1,880.38 → 1,851.30 MHz`; `SYS 1,647.17 → 1,669.38 → 1,638.14 MHz`), scaling cleanly to **`2,055–2,060.55 MHz`** (`+204 MHz` HW) with `0` L2 errors and `MSVDD ch[20] <= 83.46 A` (`<62%` of stock `135 A` Row 18 OCP; exact payload offset `ROM 0x87678 / loader 0x70C78`). Pure-`XBAR` A/B (`+210 MHz`) delivered **L2 Read `+7.4–12.4%`** (`2,080–2,163 GB/s`), **L2 Latency `-4.7%` to `-11.3%`** (`275.43 ns` in 6-way), and strictly `GPC`-matched **`cuBLAS 13` `+3.28%` (`4096 BF16_FP32`) / `+3.30%` (`8192 FP16_FP16`, `+3.92 TF`)** for `<5 W` extra TGP.
+- **Warm-`T_j` (`76–78 °C`) GDDR6X PAM4/EDCC rollover cliff:** Micron `MT61K256M32JE-19G` Band 6 holds flat Timing `idx 0` across all 9 present straps (`0..7, 9`), peaking cleanly at **`+1,200 MHz`** (`10,702 MHz`, `1,027.4 GB/s` theo → `721.5–741.7 GB/s`, `+16.0%`, `CRC = 0`), then suffering a **catastrophic `-70%` to `-73%` silent replay collapse at `+1,500 MHz`** (`192.62 / 215.33 / 227.46 GB/s`, **`0` CRC errors**) and `-88%` stall at `+1,600 MHz`. Conservative daily target **`+1,050 MHz`** (`1,012.9 GB/s` theo) beats `+1,500 MHz` by `3.2×–3.8×` in real bandwidth.
+- **Acoustic target `thermPol[2]` (`83 → 90 °C`) & 6-Way Stack (`0` watchdog trips / `112` polls):** `0x34C0B13D` (`RM 0x2080C52D`) verified `83.0 → 90.0 → 83.0 °C` in NVAPI & `nvidia-smi` (`93/95/98 °C` untouched). Full 6-way L2 reached **`2,111.34 GB/s` (`+9.1%`) / `3,461.41 GB/s` Copy / `275.43 ns` (`-11.3%`)**; VRAM reached **`762.76 GB/s` Triad (`+18.8%`) / `754.07 GB/s` D2D (`+18.1%`)**; per-run `cuBLAS 13` `8192×8192` (`const`) hit `122.06 TF` `BF16` / `123.37 TF` `FP16_FP16` (`1.081 V`), `123.68 TF` `FP16_FP16` / `65.89 TF` `TF32` (`1.125 V` clean), and `118.28 TF` `FP16_FP32` / `66.36 TF` `TF32` (`1.125 V` in-proc).
+- **Bit-exact GA102 silicon closure & `#368` malware warning:** OTP Row `0x000 = 0x001 = 0x09AABD17` (all 29 defined bits `[28:0]` reconstructed) latches `R--4R` `DSOV (0x820084) = 1` and `RESENSE_DISABLE (0x821058) = 1` at `PERST#` before any firmware or `HULK` runs; 6,144-dword `NV_FUSE` census (`1,063` strict defs, `0` undocumented live dwords, `0x826000..0x8273fc = 0xbadf1100`, `14` PLMs in `29` diffs, `RESHIFT` Chains `3..16` only, no `NV_PTOP_FS_STATUS_*`) closes `80 → 84 SM` definitively. Meanwhile, `OPT_FPF_SEC2_UCODE3_VERSION (0x824148) = 0x1` (`Booter Load`) never bumped even in `620.70.06` (keeping `nv-uefi-unlocker` permanently valid on `621.47+`). **Warning:** Do **not** run fake `"34 → 36 TPC"` PowerShell (`iex (irm ...)` → `logsys[.]sbs`) malware comments seen on `nv-uefi-unlocker#368`.
+
 ---
 
 ## Repository Contents
@@ -97,14 +106,16 @@ Full write-up in [`reports/round10-swiff-and-kernel-audit.md`](reports/round10-s
 |---|---|
 | `benchmarks/bench_opengl_quadro.py` | Zero-dependency Windows Python + OpenGL 4.6 FBO (`1920×1080`) benchmark for `0x823808` Quadro paths (`GL_LINE_SMOOTH`, `GL_LIGHT_MODEL_TWO_SIDE`, wireframe, controls) |
 | `benchmarks/bench_cublas_gemm.py` | Standalone Windows Python + `cublas64_12.dll` `8192×8192` GEMM benchmark (`FP32`, `TF32`, `BF16`, `FP16`) with `nvidia-smi` telemetry & throttle counters |
+| `tools/ga102_silicon_tuner.py` | Unified pure-NVAPI runtime tuner (`XBARCLK` `0xD14B69CF` single-dword guard, EDCC-safe `MCLK <= +1200 MHz`, `thermPol[2] <= 90 °C`, `NVVDD <= 1.125 V` with `MSVDD` untouched, Win32 `SetConsoleCtrlHandler` + `0.5 s` thermal/OCP auto-revert watchdog) |
 | `tools/nvapi_volt_unlock.py` | Pure-NVAPI (`0x87C55C8A`) NVVDD rail-limit unlocker (hard-clamped `<=1.125 V`, Stage-2 OCP pre-flight check, `0.5 s` thermal watchdog with auto-revert) |
 | `results/ab-gap-proofs-20261228.json` | Complete same-boot A/B proof JSON (OpenGL Quadro, Tensor LOCKED vs UNLOCKED, `350–500 W` VIX scaling) |
 | `results/bench-unlocked-500w-20261228.json` | `500 W` peak cuBLAS run (`497.4 W` peak, `0 us` HW slowdown) |
 | `results/bench-cublas13-stage2-ocp-20261229.json` | Sanitized Stage-2 VIX OCP + Pure-NVAPI `1.125 V` cuBLAS 13 (`8192×8192`), NVVDD slot canary, per-channel telemetry (`ch18/19/20/6`), and 85-min GTA 6 summary |
 | `results/bench-full-4way-stack-20261229.json` | Sanitized first-ever Full 4-Way Stack (`2×` Tensor + Quadro `0x823808` + Stage-2 `330 A` OCP + `1.125 V`) `cuBLAS 13` (`8192×8192`) benchmark & telemetry JSON |
+| `results/bench-xbarclk-gddr6x-6way-20261229.json` | Sanitized `XBARCLK` canary & ladder, warm-`T_j` GDDR6X PAM4/EDCC rollover sweep (`+0..+1600 MHz`), `thermPol[2]` `83→90→83 °C` proof, 6-Way Stack L2/VRAM/`cuBLAS 13` runs, and stock-restore JSON |
 | `results/compat-profile-3080ti-fe-sanitized.json` | Sanitized `tools/collect_compat.py` profile (89 fields, 16 verdicts) |
 | `results/ssdiag-ovr-probe-20261228.txt` | Sanitized Windows `ssdiag 0.9.12 --ovr-race` readback output |
-| `reports/` | Hardware reports & upstream write-ups (`#169`, `#373`, VIX `#51`, `stage2-ocp-and-nvapi-1125mv.md`, and `round10-swiff-and-kernel-audit.md`) |
+| `reports/` | Hardware reports & upstream write-ups (`#169`, `#373`, VIX `#51`, `stage2-ocp-and-nvapi-1125mv.md`, `round10-swiff-and-kernel-audit.md`, and `xbarclk-gddr6x-and-silicon-closure.md`) |
 | `patches/ga102-rounds5-9-diag.patch` | Reference diagnostic patch (against `nv-uefi-unlocker` `8b52895`) used for GA102 Rounds 5–9 read/sense controller probing |
 
 ---
@@ -119,7 +130,13 @@ python benchmarks/bench_opengl_quadro.py
 python benchmarks/bench_cublas_gemm.py tensor
 python benchmarks/bench_cublas_gemm.py power
 
-# 3. Pure-NVAPI NVVDD rail-limit status / 1.125 V unlock with 0.5 s thermal watchdog / reset
+# 3. Unified GA102 Silicon Tuner (XBAR +210 / EDCC-safe MCLK +1050 / 90 C / optional 1.125 V NVVDD + 0.5 s watchdog)
+python tools/ga102_silicon_tuner.py --status
+python tools/ga102_silicon_tuner.py --profile daily
+python tools/ga102_silicon_tuner.py --profile max
+python tools/ga102_silicon_tuner.py --reset
+
+# 4. Standalone Pure-NVAPI NVVDD rail-limit status / 1.125 V unlock / reset
 python tools/nvapi_volt_unlock.py --status
 python tools/nvapi_volt_unlock.py --target-mv 1125
 python tools/nvapi_volt_unlock.py --reset
