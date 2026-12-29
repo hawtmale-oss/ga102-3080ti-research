@@ -1,0 +1,10 @@
+# Never commit NVIDIA firmware binaries, ROM dumps, or local tools
+*.rom
+*.bin
+*.efi
+*.sys
+*.exe
+*.dll
+*.reg
+__pycache__/
+*.pyc

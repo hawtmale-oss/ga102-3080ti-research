@@ -1,0 +1,393 @@
+{
+  "quadro_on_rb": "raw-io: PCI\\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\\<instance-redacted> BAR0=fb000000 PMC_BOOT_0=0xb72000a1\npoke: 1 write(s), executed in order - a wrong offset can hang the box (recovery = hard reset; unlock state survives reboots, rail-off clears)\npoke 0x823808 <- 0x3900888 -> readback OK\nread: 2 offset(s), read-only\nread 0x823808 = 0x03900888\nread 0x823814 = 0x00000300\ndriver service removed (remove-when-done)\n",
+  "opengl_quadro_on": {
+    "vendor": "NVIDIA Corporation",
+    "renderer": "NVIDIA GeForce RTX 3080 Ti/PCIe/SSE2",
+    "version": "4.6.0 NVIDIA 621.47",
+    "fbo": "1920x1080",
+    "tris": 640000,
+    "baseline_flat_tris": {
+      "fps": 4395.3,
+      "ms_per_frame": 0.228,
+      "mprims_per_s": 2813.0
+    },
+    "smooth_lines_960k": {
+      "fps": 1341.6,
+      "ms_per_frame": 0.745,
+      "mprims_per_s": 1287.9
+    },
+    "polymode_wire_640k": {
+      "fps": 1371.4,
+      "ms_per_frame": 0.729,
+      "mprims_per_s": 877.7
+    },
+    "twosided_lit_640k": {
+      "fps": 4353.1,
+      "ms_per_frame": 0.23,
+      "mprims_per_s": 2786.0
+    },
+    "cad_twosided_smooth_wire": {
+      "fps": 908.8,
+      "ms_per_frame": 1.1,
+      "mprims_per_s": 581.6
+    }
+  },
+  "updated_utc": "2026-12-28T23:45:43Z",
+  "quadro_off_rb": "raw-io: PCI\\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\\<instance-redacted> BAR0=fb000000 PMC_BOOT_0=0xb72000a1\npoke: 1 write(s), executed in order - a wrong offset can hang the box (recovery = hard reset; unlock state survives reboots, rail-off clears)\npoke 0x823808 <- 0x1000182 -> readback OK\nread: 2 offset(s), read-only\nread 0x823808 = 0x01000182\nread 0x823814 = 0x00000233\ndriver service removed (remove-when-done)\n",
+  "opengl_quadro_off": {
+    "vendor": "NVIDIA Corporation",
+    "renderer": "NVIDIA GeForce RTX 3080 Ti/PCIe/SSE2",
+    "version": "4.6.0 NVIDIA 621.47",
+    "fbo": "1920x1080",
+    "tris": 640000,
+    "baseline_flat_tris": {
+      "fps": 5582.2,
+      "ms_per_frame": 0.179,
+      "mprims_per_s": 3572.6
+    },
+    "smooth_lines_960k": {
+      "fps": 48.0,
+      "ms_per_frame": 20.848,
+      "mprims_per_s": 46.0
+    },
+    "polymode_wire_640k": {
+      "fps": 1703.7,
+      "ms_per_frame": 0.587,
+      "mprims_per_s": 1090.3
+    },
+    "twosided_lit_640k": {
+      "fps": 169.5,
+      "ms_per_frame": 5.899,
+      "mprims_per_s": 108.5
+    },
+    "cad_twosided_smooth_wire": {
+      "fps": 29.8,
+      "ms_per_frame": 33.598,
+      "mprims_per_s": 19.0
+    }
+  },
+  "quadro_restored_rb": "raw-io: PCI\\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\\<instance-redacted> BAR0=fb000000 PMC_BOOT_0=0xb72000a1\npoke: 1 write(s), executed in order - a wrong offset can hang the box (recovery = hard reset; unlock state survives reboots, rail-off clears)\npoke 0x823808 <- 0x3900888 -> readback OK\nread: 2 offset(s), read-only\nread 0x823808 = 0x03900888\nread 0x823814 = 0x00000300\ndriver service removed (remove-when-done)\n",
+  "ss_unlocked_rb": "raw-io: PCI\\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\\<instance-redacted> BAR0=fb000000 PMC_BOOT_0=0xb72000a1\npoke: 2 write(s), executed in order - a wrong offset can hang the box (recovery = hard reset; unlock state survives reboots, rail-off clears)\npoke 0x82381c <- 0x88888888 -> readback OK\npoke 0x823820 <- 0x8 -> readback OK\nread: 3 offset(s), read-only\nread 0x823818 = 0x00000000\nread 0x82381c = 0x88888888\nread 0x823820 = 0x00000008\ndriver service removed (remove-when-done)\n",
+  "tensor_unlocked_500w": {
+    "FP32": {
+      "tflops": 24.8,
+      "ms_per_iter": 44.344,
+      "total_s": 3.991,
+      "counter_deltas_us": {
+        "SW Power Capping": 3859660,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 463.9,
+      "power_max_w": 471.6,
+      "gr_avg_mhz": 1595.3,
+      "gr_max_mhz": 1635,
+      "temp_max_c": 70,
+      "samples": 17
+    },
+    "TF32": {
+      "tflops": 60.82,
+      "ms_per_iter": 18.077,
+      "total_s": 3.254,
+      "counter_deltas_us": {
+        "SW Power Capping": 2798586,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 486.2,
+      "power_max_w": 497.5,
+      "gr_avg_mhz": 1613.6,
+      "gr_max_mhz": 1680,
+      "temp_max_c": 73,
+      "samples": 14
+    },
+    "BF16_FP32acc": {
+      "tflops": 113.15,
+      "ms_per_iter": 9.717,
+      "total_s": 3.11,
+      "counter_deltas_us": {
+        "SW Power Capping": 3225355,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 476.9,
+      "power_max_w": 493.0,
+      "gr_avg_mhz": 1511.8,
+      "gr_max_mhz": 1560,
+      "temp_max_c": 74,
+      "samples": 14
+    },
+    "FP16_FP32acc": {
+      "tflops": 105.5,
+      "ms_per_iter": 10.422,
+      "total_s": 3.335,
+      "counter_deltas_us": {
+        "SW Power Capping": 3458709,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 463.0,
+      "power_max_w": 483.8,
+      "gr_avg_mhz": 1500.0,
+      "gr_max_mhz": 1590,
+      "temp_max_c": 75,
+      "samples": 15
+    },
+    "FP16_FP16acc": {
+      "tflops": 99.25,
+      "ms_per_iter": 11.078,
+      "total_s": 3.545,
+      "counter_deltas_us": {
+        "SW Power Capping": 2540120,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 455.5,
+      "power_max_w": 480.1,
+      "gr_avg_mhz": 1621.0,
+      "gr_max_mhz": 1920,
+      "temp_max_c": 76,
+      "samples": 15
+    }
+  },
+  "ss_locked_rb": "raw-io: PCI\\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\\<instance-redacted> BAR0=fb000000 PMC_BOOT_0=0xb72000a1\npoke: 2 write(s), executed in order - a wrong offset can hang the box (recovery = hard reset; unlock state survives reboots, rail-off clears)\npoke 0x82381c <- 0x71320175 -> readback OK\npoke 0x823820 <- 0x7 -> readback OK\nread: 3 offset(s), read-only\nread 0x823818 = 0x00400080\nread 0x82381c = 0x71320175\nread 0x823820 = 0x00000007\ndriver service removed (remove-when-done)\n",
+  "tensor_locked_500w": {
+    "FP32": {
+      "tflops": 23.12,
+      "ms_per_iter": 47.55,
+      "total_s": 4.28,
+      "counter_deltas_us": {
+        "SW Power Capping": 1666573,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 467.3,
+      "power_max_w": 473.5,
+      "gr_avg_mhz": 1661.1,
+      "gr_max_mhz": 1890,
+      "temp_max_c": 77,
+      "samples": 19
+    },
+    "TF32": {
+      "tflops": 39.31,
+      "ms_per_iter": 27.973,
+      "total_s": 5.035,
+      "counter_deltas_us": {
+        "SW Power Capping": 0,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 460.0,
+      "power_max_w": 480.2,
+      "gr_avg_mhz": 2100.0,
+      "gr_max_mhz": 2100,
+      "temp_max_c": 79,
+      "samples": 22
+    },
+    "BF16_FP32acc": {
+      "tflops": 68.47,
+      "ms_per_iter": 16.059,
+      "total_s": 5.139,
+      "counter_deltas_us": {
+        "SW Power Capping": 0,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 478.0,
+      "power_max_w": 491.9,
+      "gr_avg_mhz": 1876.4,
+      "gr_max_mhz": 1905,
+      "temp_max_c": 80,
+      "samples": 22
+    },
+    "FP16_FP32acc": {
+      "tflops": 68.43,
+      "ms_per_iter": 16.067,
+      "total_s": 5.142,
+      "counter_deltas_us": {
+        "SW Power Capping": 0,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 480.8,
+      "power_max_w": 496.4,
+      "gr_avg_mhz": 1830.7,
+      "gr_max_mhz": 1860,
+      "temp_max_c": 81,
+      "samples": 22
+    },
+    "FP16_FP16acc": {
+      "tflops": 106.09,
+      "ms_per_iter": 10.364,
+      "total_s": 3.316,
+      "counter_deltas_us": {
+        "SW Power Capping": 3439513,
+        "SW Thermal Slowdown": 0,
+        "HW Thermal Slowdown": 0,
+        "HW Power Braking": 0
+      },
+      "power_avg_w": 467.6,
+      "power_max_w": 489.7,
+      "gr_avg_mhz": 1599.0,
+      "gr_max_mhz": 2025,
+      "temp_max_c": 80,
+      "samples": 15
+    }
+  },
+  "ss_restored_rb": "raw-io: PCI\\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\\<instance-redacted> BAR0=fb000000 PMC_BOOT_0=0xb72000a1\npoke: 2 write(s), executed in order - a wrong offset can hang the box (recovery = hard reset; unlock state survives reboots, rail-off clears)\npoke 0x82381c <- 0x88888888 -> readback OK\npoke 0x823820 <- 0x8 -> readback OK\nread: 3 offset(s), read-only\nread 0x823818 = 0x00000000\nread 0x82381c = 0x88888888\nread 0x823820 = 0x00000008\ndriver service removed (remove-when-done)\n",
+  "power_scaling": {
+    "350W": {
+      "FP32": {
+        "tflops": 20.46,
+        "ms_per_iter": 53.728,
+        "total_s": 6.447,
+        "counter_deltas_us": {
+          "SW Power Capping": 6438878,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 347.5,
+        "power_max_w": 349.7,
+        "gr_avg_mhz": 1432.8,
+        "gr_max_mhz": 1470,
+        "temp_max_c": 76,
+        "samples": 27
+      },
+      "FP16_FP32acc": {
+        "tflops": 90.48,
+        "ms_per_iter": 12.152,
+        "total_s": 5.468,
+        "counter_deltas_us": {
+          "SW Power Capping": 5439273,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 346.6,
+        "power_max_w": 350.0,
+        "gr_avg_mhz": 1266.5,
+        "gr_max_mhz": 1305,
+        "temp_max_c": 75,
+        "samples": 23
+      }
+    },
+    "400W": {
+      "FP32": {
+        "tflops": 21.6,
+        "ms_per_iter": 50.897,
+        "total_s": 6.108,
+        "counter_deltas_us": {
+          "SW Power Capping": 5938739,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 396.9,
+        "power_max_w": 401.4,
+        "gr_avg_mhz": 1500.6,
+        "gr_max_mhz": 1545,
+        "temp_max_c": 76,
+        "samples": 26
+      },
+      "FP16_FP32acc": {
+        "tflops": 97.11,
+        "ms_per_iter": 11.322,
+        "total_s": 5.095,
+        "counter_deltas_us": {
+          "SW Power Capping": 4958339,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 395.7,
+        "power_max_w": 400.5,
+        "gr_avg_mhz": 1345.2,
+        "gr_max_mhz": 1395,
+        "temp_max_c": 76,
+        "samples": 22
+      }
+    },
+    "450W": {
+      "FP32": {
+        "tflops": 22.73,
+        "ms_per_iter": 48.377,
+        "total_s": 5.805,
+        "counter_deltas_us": {
+          "SW Power Capping": 5916555,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 441.6,
+        "power_max_w": 446.9,
+        "gr_avg_mhz": 1557.6,
+        "gr_max_mhz": 1635,
+        "temp_max_c": 78,
+        "samples": 25
+      },
+      "FP16_FP32acc": {
+        "tflops": 102.75,
+        "ms_per_iter": 10.701,
+        "total_s": 4.816,
+        "counter_deltas_us": {
+          "SW Power Capping": 4639752,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 441.4,
+        "power_max_w": 448.7,
+        "gr_avg_mhz": 1414.3,
+        "gr_max_mhz": 1455,
+        "temp_max_c": 79,
+        "samples": 21
+      }
+    },
+    "500W": {
+      "FP32": {
+        "tflops": 23.15,
+        "ms_per_iter": 47.505,
+        "total_s": 5.701,
+        "counter_deltas_us": {
+          "SW Power Capping": 3336421,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 470.0,
+        "power_max_w": 476.1,
+        "gr_avg_mhz": 1606.2,
+        "gr_max_mhz": 1725,
+        "temp_max_c": 80,
+        "samples": 24
+      },
+      "FP16_FP32acc": {
+        "tflops": 102.43,
+        "ms_per_iter": 10.734,
+        "total_s": 4.83,
+        "counter_deltas_us": {
+          "SW Power Capping": 4738427,
+          "SW Thermal Slowdown": 0,
+          "HW Thermal Slowdown": 0,
+          "HW Power Braking": 0
+        },
+        "power_avg_w": 475.7,
+        "power_max_w": 490.0,
+        "gr_avg_mhz": 1482.1,
+        "gr_max_mhz": 1515,
+        "temp_max_c": 81,
+        "samples": 21
+      }
+    }
+  }
+}

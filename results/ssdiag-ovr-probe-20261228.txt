@@ -1,0 +1,36 @@
+ovr-race: PCI\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\<instance-redacted> BAR0=fb000000 PMC_BOOT_0=0xb72000a1 family=ampere mode=ga10x-experimental-opt-probe RECONFIG_PLM(0x008200d8)=0xffffffff (OPEN)
+  GPC scan: gpc  OPT_DIS    RECONF     CTRL       OVR        STATUS     [OPT_DIS 0x820760+4g (GPC10/11 0x820BA0/A4), RECONF per-GPC map, CTRL 0x820838+4g, OVR 0x820A40+4g, STATUS 0x820C38+4g]
+  GPC 0  0x00000001 0x00000000 0x00000000 0x00000000 0x00000001
+  GPC 1  0x00000001 0x00000000 0x00000000 0x00000000 0x00000001
+  GPC 2  0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+  GPC 3  0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+  GPC 4  0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+  GPC 5  0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+  GPC 6  0x00000000 0x00000000 0x00000000 0x00000000 0x00000000
+  GPC 7  0xbadf5040 0xbadf5040 0x00000000 0x00000000 0x00000000
+  GPC 8  0xbadf5040 0xbadf5040 0x00000000 0x00000000 0x00000000
+  GPC 9  0xbadf5040 0xbadf5040 0x00000000 0x00000000 0x00000000
+  GPC10  0xbadf5040 0xbadf5040 0x00000000 0x00000000 0x00000000
+  GPC11  0xbadf5040 0xbadf5040 0x00000000 0x00000000 0x00000000
+  plan: GPC0 mask=0x1 OVR 0x0 -> drop 0x0 / target 0x1 | STATUS 0x1 -> drop 0x1 / target 0x1 | experimental_opt=true
+  plan: GPC1 mask=0x1 OVR 0x0 -> drop 0x0 / target 0x1 | STATUS 0x1 -> drop 0x1 / target 0x1 | experimental_opt=true
+  device PnP: live (status=0x0180200a problem=0); disabling at stock OVR=0 with pnputil /disable-device ...
+Microsoft PnP Utility
+
+Disabling device:          PCI\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\<instance-redacted>
+Device disabled successfully.
+
+  device PnP before trigger: disabled (status=0x01802400 problem=22) - default trigger is pnputil /enable-device
+  GA10X-OVR-PROBE: GPC0 OVR write latched 0x0 -> 0x1 (readback 0x00000001), drop -> 0 (readback 0x00000000); STATUS&0x1: stock=0x1 target(OVR=0x1)=0x1 drop(OVR=0x0)=0x1
+  GA10X-OVR-PROBE: GPC1 OVR write latched 0x0 -> 0x1 (readback 0x00000001), drop -> 0 (readback 0x00000000); STATUS&0x1: stock=0x1 target(OVR=0x1)=0x1 drop(OVR=0x0)=0x1
+  cleanup: GPC0 OVR restored to 0x0 (readback 0x0); GPC1 OVR restored to 0x0 (readback 0x0)
+  cleanup: device still disabled (status=0x01802400 problem=22); running pnputil /enable-device ...
+Microsoft PnP Utility
+
+Enabling device:          PCI\VEN_10DE&DEV_2208&SUBSYS_153510DE&REV_A1\<instance-redacted>
+Device enabled successfully.
+
+  cleanup: pnputil /enable-device succeeded
+ovr-race: GA10X-OVR-PROBE NO-STATUS-EFFECT: OVR write/readback latched but masked STATUS bits are unchanged (OVR does not override the OPT cut on this die; expected with RECONF=0) - no driver trigger started
+ovr-race: RESULT=PROBE-OK (OVR write/readback verified and restored; OPT cut unchanged)
+driver service removed (remove-when-done)
