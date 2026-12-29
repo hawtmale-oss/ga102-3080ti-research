@@ -10,9 +10,9 @@ Hardware research archive, reproducible same-boot A/B benchmarks, and diagnostic
 
 ## Upstream Contributions
 
-1. **`physicsdolphin/nv-uefi-unlocker` — Pull Request `#372`:**
+1. **`physicsdolphin/nv-uefi-unlocker` — Pull Request `#372` (Merged `70bea33d`, extended to Turing `0x409654` in `842e9fb9`):**
    https://github.com/physicsdolphin/nv-uefi-unlocker/pull/372
-   Adds opt-in, default-OFF Ampere/Ada Quadro hardware-graphics override (`quadro` in `\tx.ini` / `\tx-quadro.txt`, `0x823808 = 0x03900888` behind the already-opened `FEAT_OVR_PLM 0x823804`), `sim` behavioral model + 7 scenario tests (`t49`–`t55`), and read-only `ssdiag` `FEAT_READOUT_0` (`0x823814`) decode.
+   Adds opt-in, default-OFF Ampere/Ada Quadro hardware-graphics override (`quadro` in `\tx.ini` / `\tx-quadro.txt`, `0x823808 = 0x03900888` behind the already-opened `FEAT_OVR_PLM 0x823804`), `sim` behavioral model + 7 scenario tests (`t49`–`t55`), and read-only `ssdiag` `FEAT_READOUT_0` (`0x823814`) decode. Upstream subsequently extended this path to Turing 20-series (`0x409654`, RTX 2070 `26–36×`) and credited `#373`/`#372` in `docs/credits.md`.
 2. **`physicsdolphin/nv-uefi-unlocker` — Issue `#169` Comment:**
    https://github.com/physicsdolphin/nv-uefi-unlocker/issues/169#issuecomment-8168575759
    GA102 Windows OVR probe (`ssdiag --ovr-race`), deep fuse-controller Rounds 3–9 (`DEBUGCTRL` 11-bit mask `0x0001f89d`, selective `0x821058=1` resense gating, 24 KiB window diff, raw OTP/FF/IFF & downstream `PGRAPH` audit), and live Quadro `0x823808` discovery.
@@ -21,7 +21,7 @@ Hardware research archive, reproducible same-boot A/B benchmarks, and diagnostic
    Full compatibility report for Gigabyte X570 AORUS ELITE WIFI (`F41a`) + Ryzen 7 5800X3D + Win11 26H2 (`621.47` LEGACY) + Secure Boot ON (MOK) + ReBAR 16 GiB, same-boot `2×` Tensor & Quadro A/B benchmarks, and sanitized `compat-profile.json`.
 4. **`Panchovix/nvidia-vbios-vix-editor` — Ampere Hardware Validation `#51`:**
    https://github.com/Panchovix/nvidia-vbios-vix-editor/issues/51
-   First desktop Ampere (`GA102`) hardware validation of `ampere-relocated-v1`, raised `power_max_w` (`450 W` / `500 W`), and `connector_1/2/sum` policies under controlled cuBLAS load (`497.5 W` peak, `0 ms` HW thermal/power braking) and HWiNFO64 per-rail gaming telemetry.
+   First desktop Ampere (`GA102`) hardware validation of `ampere-relocated-v1`, raised `power_max_w` (`450 W` / `500 W`), `connector_1/2/sum` power limits, and Stage-2 OCP / current policies (`nvvdd_output_ocp 300/330 A`, `nvvdd_power_threshold 110/125 W`, `connector_1/2_current 19.0/21.5 A`) paired with pure-NVAPI `1.125 V`.
 
 ---
 
@@ -54,6 +54,18 @@ Same-boot `nvidia-smi -pl` sweep under `500 W` override (`0 us` HW Thermal Slowd
 - `350 W` → `400 W` → `450 W` → `500 W` (`FP16_FP32acc`): `346.6 W` (`90.48 TFLOPS`) → `395.7 W` (`97.11 TFLOPS`) → `441.4 W` (`102.75 TFLOPS`) → `475.7 W` (`102.43 TFLOPS`, peaks **`497.5 W`** on `TF32` / **`497.4 W`** on `FP16_FP16acc`).
 - Real gaming (GTA 6, HWiNFO64): sustained `2,115–2,160 MHz` (`2,235 MHz` peak), `456.471 W` peak, `8-pin #1 = 185.757 W`, `8-pin #2 = 207.958 W`, `HV0 sum = 393.311 W` (proving `connector_1/2/sum` VIX limits took effect well above stock `162/175 W` & `300/350 W`).
 
+### 4. Stage-2 VIX OCP (`330 A / 125 W / 21.5 A`) + Pure-NVAPI `1.125 V` & 85-Minute Gaming Validation
+Full write-up in [`reports/stage2-ocp-and-nvapi-1125mv.md`](reports/stage2-ocp-and-nvapi-1125mv.md) and sanitized telemetry in [`results/bench-cublas13-stage2-ocp-20261229.json`](results/bench-cublas13-stage2-ocp-20261229.json):
+- **Stage-2 VIX overrides (`ampere-relocated-v1`, `40 B` vs stock ROM, PCIe slot untouched `66/78 W`):** `Row 13 nvvdd_output_ocp` `243/270 → 300/330 A`, `Row 16 nvvdd_power_threshold` `93.75/107 → 110/125 W`, `Rows 9–10 connector_1/2_current` `16.0/19.2 → 19.0/21.5 A`, `power_max_w = 500 W`.
+- **cuBLAS 13 (`8192×8192`) progression & OCP "fake-pass" proof:**
+  - `const FP16_FP16acc`: `125.22 → 135.35 →` **`147.11 TFLOPS` (`+17.5%`, `ch19 = 313.32 A`)**
+  - `const FP32_CUDA`: `25.23 → 27.63 →` **`30.37 TFLOPS` (`+20.4%`, `ch19 = 304.57–328.50 A`)**
+  - `rand FP16_FP16acc`: `120.51 →` **`130.82 TFLOPS` (`+8.6%` @ `498.8 W`, `ch6 = 19.53–19.70 A`)**
+  - `rand FP32_CUDA`: `25.07 →` **`28.46 TFLOPS` (`+13.5%` @ `498.4 W`)**
+  - Lifting stock `270 A` BA OCP to `330 A` immediately exposed an unstable `+231 MHz` V/F curve (`CUDA error 700`/TDR), empirically confirming `physicsdolphin` `#237 #115` OCP "fake-pass" clamping before retuning to a rock-solid monotonic curve.
+- **Pure-NVAPI `1.125 V` rail-limit unlock (`tools/nvapi_volt_unlock.py`):** `NvAPI_GPU_VoltVoltRailsSetControl` (`0x87C55C8A`, RM `0x2080F214`, `NV_GPU_VOLT_VOLT_RAILS_CONTROL_V1 0x00010AC8`) has **zero GA102 lockout** on Driver `621.47` LEGACY; `+6,250 uV` single-slot canary verified `slot[0]=REL`, `slot[1]=ALT`, `slot[2]=OV`, `slot[3]=VMIN`.
+- **85-minute GTA 6 gaming stability (`10,185` watchdog samples @ `0.5 s`):** peak **`1125.00 mV`**, **`3,439` samples `>1.081 V`** (~28.7 min), **`3,186` samples `>1.100 V`** (~26.6 min), thermal peaks **`85.5 °C` core / `91.8 °C` hotspot / `89.5 °C` GDDR6X**, **`0` crashes and `0` watchdog trips**.
+
 ---
 
 ## Repository Contents
@@ -62,16 +74,18 @@ Same-boot `nvidia-smi -pl` sweep under `500 W` override (`0 us` HW Thermal Slowd
 |---|---|
 | `benchmarks/bench_opengl_quadro.py` | Zero-dependency Windows Python + OpenGL 4.6 FBO (`1920×1080`) benchmark for `0x823808` Quadro paths (`GL_LINE_SMOOTH`, `GL_LIGHT_MODEL_TWO_SIDE`, wireframe, controls) |
 | `benchmarks/bench_cublas_gemm.py` | Standalone Windows Python + `cublas64_12.dll` `8192×8192` GEMM benchmark (`FP32`, `TF32`, `BF16`, `FP16`) with `nvidia-smi` telemetry & throttle counters |
+| `tools/nvapi_volt_unlock.py` | Pure-NVAPI (`0x87C55C8A`) NVVDD rail-limit unlocker (hard-clamped `<=1.125 V`, Stage-2 OCP pre-flight check, `0.5 s` thermal watchdog with auto-revert) |
 | `results/ab-gap-proofs-20261228.json` | Complete same-boot A/B proof JSON (OpenGL Quadro, Tensor LOCKED vs UNLOCKED, `350–500 W` VIX scaling) |
 | `results/bench-unlocked-500w-20261228.json` | `500 W` peak cuBLAS run (`497.4 W` peak, `0 us` HW slowdown) |
+| `results/bench-cublas13-stage2-ocp-20261229.json` | Sanitized Stage-2 VIX OCP + Pure-NVAPI `1.125 V` cuBLAS 13 (`8192×8192`), NVVDD slot canary, per-channel telemetry (`ch18/19/20/6`), and 85-min GTA 6 summary |
 | `results/compat-profile-3080ti-fe-sanitized.json` | Sanitized `tools/collect_compat.py` profile (89 fields, 16 verdicts) |
 | `results/ssdiag-ovr-probe-20261228.txt` | Sanitized Windows `ssdiag 0.9.12 --ovr-race` readback output |
-| `reports/` | Exact submitted copies of the `#169` comment, `#373` hardware report, and VIX `#51` hardware report |
+| `reports/` | Hardware reports & submitted upstream write-ups (`#169` comment, `#373` report, VIX `#51` report, and `stage2-ocp-and-nvapi-1125mv.md`) |
 | `patches/ga102-rounds5-9-diag.patch` | Reference diagnostic patch (against `nv-uefi-unlocker` `8b52895`) used for GA102 Rounds 5–9 read/sense controller probing |
 
 ---
 
-## Running the Benchmarks (Windows)
+## Running the Benchmarks & NVAPI Voltage Tool (Windows)
 
 ```powershell
 # 1. OpenGL 4.6 Quadro CAD A/B benchmark (uses built-in Windows opengl32.dll, zero pip installs)
@@ -80,7 +94,14 @@ python benchmarks/bench_opengl_quadro.py
 # 2. cuBLAS 12 Tensor / Power benchmark (auto-detects CUDA_DLL_DIR, CUDA_PATH\bin, or Ollama cuda_v12)
 python benchmarks/bench_cublas_gemm.py tensor
 python benchmarks/bench_cublas_gemm.py power
+
+# 3. Pure-NVAPI NVVDD rail-limit status / 1.125 V unlock with 0.5 s thermal watchdog / reset
+python tools/nvapi_volt_unlock.py --status
+python tools/nvapi_volt_unlock.py --target-mv 1125
+python tools/nvapi_volt_unlock.py --reset
 ```
+
+> **Thermal & OCP safety warning (`tools/nvapi_volt_unlock.py`):** Raising NVVDD above stock `1.081 V` increases die power density and VRM current. Always pair `>1.100 V` with a raised Stage-2 NVVDD OCP limit (`Row 13 > 270 A`) so workloads do not fake-pass under OCP throttling, keep the default `0.5 s` thermal watchdog active (`87 °C` core / `95 °C` hotspot / `100 °C` GDDR6X auto-revert), and stay within `<=1.125 V` on stock Founders Edition air cooling.
 
 ---
 
