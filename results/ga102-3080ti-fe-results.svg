@@ -123,5 +123,5 @@
 <text class="fg" x="816" y="618" font-size="11.5" font-weight="600" text-anchor="end">29.8 → 908.8 fps (30.50×)</text>
 
 <line class="brd" x1="24" y1="632" x2="816" y2="632"/>
-<text class="mut" x="24" y="650" font-size="10.5">85-min GTA 6 @ ≤1.125 V (10,185 polls, 3,439 &gt;1.081 V, peaks 85.5/91.8/89.5 °C, 0 trips) · ch18 97.7 W · Kernel-RM: RML2MaxWaysSysmem=0</text>
+<text class="mut" x="24" y="650" font-size="10.5">85-min GTA 6 @ ≤1.125 V (10,185 polls, 3,439 &gt;1.081 V, peaks 85.5/91.8/89.5 °C, 0 trips) · ch18 97.7 W · Round 11b FPF-TOCTOU closed</text>
 </svg>

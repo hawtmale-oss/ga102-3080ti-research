@@ -54,14 +54,18 @@ Using a 13-write GA102 SEC2 L3 payload (`v67-ga102-round10-swiff.bin`, SHA-256 `
 
 Because Windows `621.47` LEGACY executes the entire NVIDIA Resource Manager as x86-64 CPU code inside `nvlddmkm.sys`, we statically audited the installed driver (`1,099` `RM*`/override registry strings, `251/281` `nvrm_registry.h` keys present, and all **`1,232` compiled `NV20_SUBDEVICE_0` (`0x2080xxxx`) RM control handlers** at `.rdata` file offset `0xedc090..0xee5a90`) cross-checked against `nvapi64_impl.dll` (`5,683,880 B`) and `NVIDIA/open-gpu-kernel-modules`:
 
-### 3.1 Verified Zero-Risk Kernel Registry Wins (`HKLM\...\Class\{4d36e968-...}\0000`)
-| Registry Key (`DWORD`) | Live Binary Verification (`621.47` `nvlddmkm.sys`) | Verified Effect |
+### 3.1 Kernel Registry Audit (`HKLM\...\Class\{4d36e968-...}\0000`) — REVERTED (Do NOT Set `RMForceStaticBar1 = 2`)
+
+> [!CAUTION]
+> **DO NOT SET `RMForceStaticBar1 = 2` (Reverted 3-Key Kernel-RM Registry Batch):** On the first normal boot after adding the 3 `621.47` Kernel-RM registry tweaks below (`RML2MaxWaysSysmem = 0`, `RmSetPCIERelaxedOrdering = 1`, **`RMForceStaticBar1 = 2`**), Windows 11 `26H2` (`26300.10251`) + Driver `621.47` + 16 GiB ReBAR crashed on boot and required Safe Mode / Linux `hivexsh` BCD recovery. Removing all 3 registry keys immediately restored clean normal Windows boot on the first try. Keep `RMForceStaticBar1` unset (stock) — do **not** apply this batch on Windows 11 `26H2` + `621.47` + ReBAR!
+
+| Registry Key (`DWORD`) | Live Binary Verification (`621.47` `nvlddmkm.sys`) | Status & Observed Behavior |
 | --- | --- | --- |
-| **`RML2MaxWaysSysmem = 0`** | Xref `0x9dc472` → `0x86edb3..0x86ee2c`; writes `NV_PLTCG_LTCS_LTSS_TSTG_SET_MGMT_2` (LTC `0x2ac`, bits `[12:8]`); strictly accepts **`0` or `7`**. | Reserves **100% of the 6 MiB L2 cache for VRAM**, preventing sysmem traffic from evicting hot compute weights or game textures. |
-| **`RmSetPCIERelaxedOrdering = 1`** | Live xref verified (`1` = safe, `2` = force). | Enables safe PCIe relaxed ordering on DMA transactions. |
-| **`RMForceStaticBar1 = 2`** | Live xref verified (`2` = auto, `1` = force). | Uses auto static BAR1 mapping mode alongside 16 GiB ReBAR. |
-| `RMPowerFeature` / `RMPowerFeature2` / `RMElpg` | `.data` tables `0x1412141a0` / `0x1412144a0`: 2-bit encoding (`00=default`, **`01=DISABLE`**, `10=enable`, `11=force`). | Optional deterministic-latency / anti-clock-gating tuning. |
-| `EnableNvencLowLatencyWfi = 1` | `PAGE_K:0x18bcc7e` (UTF-16LE) → `[rbx+0x6608] = 1`. | Optional Windows KMD NVENC low-latency WFI toggle. |
+| `RML2MaxWaysSysmem = 0` | Xref `0x9dc472` → `0x86edb3..0x86ee2c`; writes `NV_PLTCG_LTCS_LTSS_TSTG_SET_MGMT_2` (LTC `0x2ac`, bits `[12:8]`); strictly accepts **`0` or `7`**. | **Reverted** (part of 3-key batch that crashed boot; not independently re-validated on `26H2` + ReBAR). |
+| `RmSetPCIERelaxedOrdering = 1` | Live xref verified (`1` = safe, `2` = force). | **Reverted** (part of 3-key batch that crashed boot; not independently re-validated on `26H2` + ReBAR). |
+| **`RMForceStaticBar1 = 2`** | Live xref verified (`2` = auto, `1` = force). | **DO NOT USE — BOOT CRASH RISK:** Part of the 3-key batch that broke normal Windows 11 `26H2` (`26300.10251`) + `621.47` + 16 GiB ReBAR boot until reverted via Safe Mode / Linux `hivexsh` BCD recovery. |
+| `RMPowerFeature` / `RMPowerFeature2` / `RMElpg` | `.data` tables `0x1412141a0` / `0x1412144a0`: 2-bit encoding (`00=default`, **`01=DISABLE`**, `10=enable`, `11=force`). | Static documentation only (not recommended for general daily use). |
+| `EnableNvencLowLatencyWfi = 1` | `PAGE_K:0x18bcc7e` (UTF-16LE) → `[rbx+0x6608] = 1`. | Static documentation only. |
 
 ### 3.2 Kernel Myths & Hard Walls Proven Directly in `621.47` Machine Code
 - **`RMFloorsweep*`:** **`0` occurrences** in retail `621.47` (and even full Ring-0 source modification cannot bypass `PPRIV_GPC` combinational `0xbadf1300`).
