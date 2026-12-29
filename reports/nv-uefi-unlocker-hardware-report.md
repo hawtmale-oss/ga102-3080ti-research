@@ -7,7 +7,7 @@
 
 ---
 
-### 工具版本 / Tool version
+### Tool Version
 
 - Loader EFI: `v2.3.0-rc-ampere-diag` (`BOOTX64.EFI.2.3.0-rc-ampere-diag`, SHA-256 `0635107235f375eabd9343f6bdaf4472357aa06ac194e8a51996bd577de4e0e3`, signed locally with self-signed MOK as `grubx64.efi` behind Ubuntu `shimx64.efi`)
 - Local custom payload: 5-write SEC2 L3 payload generated via `falcgen --family ga102 --gate pivot` (`64,000` B, `fnv1a32 = 0x2553c734`, SHA-256 `080ce95d82b27a7f21d8b5bbe6e41684aed80681b4e143a3ea9239c4e9933e4e`) adding `0x823808 = 0x03900888` alongside `FEAT_PLM` + `SS0/SS1` + `WITNESS`
@@ -15,7 +15,7 @@
 
 ---
 
-### GPU 与平台 / GPU and platform
+### GPU and Platform
 
 ```text
 ===== ssdiag inventory v0.9.12 (read-only; no admin, no driver; disk GUIDs redacted) =====
@@ -40,7 +40,7 @@ GPU 1 power mapping: S0->D0 S1->unspecified S2->unspecified S3->D3 S4->D3 S5->D3
 
 ---
 
-### 操作过程 / Procedure
+### Procedure
 
 1. **Earlier baseline (`v2.2.1`):** Initial runs with `v2.2.1` executed the TX and unlocked `SS0/SS1`, but chaining to `\EFI\Microsoft\Boot\bootmgfw.efi` consistently entered Windows Recovery Mode (981 UEFI memory descriptors on this Gigabyte X570 BIOS).
 2. **Upgraded EFI (`v2.3.0-rc-ampere-diag`):** Replaced `grubx64.efi` with MOK-signed `BOOTX64.EFI.2.3.0-rc-ampere-diag` (344 UEFI descriptors). Windows chained directly to the desktop with **zero Recovery Mode** across every subsequent boot.
@@ -55,7 +55,7 @@ GPU 1 power mapping: S0->D0 S1->unspecified S2->unspecified S3->D3 S4->D3 S5->D3
 
 ---
 
-### EFI 执行结果 / EFI execution result
+### EFI Execution Result
 
 From `loader-prod-ss-quadro-20261228.log` (clean cold boot):
 - Pre-boot sample: `FEAT_PLM = 0xffffff8f`, `FEAT 0x823808 = 0x01000182`, `FEAT_READOUT_0 (0x823814) = 0x00000233`, `SS0 = 0x71320175`, `SS1 = 0x7`, `FEAT_READOUT_1 (0x823818) = 0x00400080`.
@@ -71,7 +71,7 @@ From `loader-prod-ss-quadro-20261228.log` (clean cold boot):
 
 ---
 
-### 系统内验证 / In-OS verification
+### In-OS Verification
 
 - **OS boot & driver state:** Chained straight into Windows 11 26H2 desktop, full display output, NVIDIA driver `621.47` loaded cleanly (`PnP Status = OK`, `CM_PROB_NONE`), ReBAR 16 GiB intact.
 - **In-OS `ssdiag 0.9.12` readback (cold boot and re-verified after warm restart):**
@@ -86,7 +86,7 @@ From `loader-prod-ss-quadro-20261228.log` (clean cold boot):
 
 ---
 
-### 原始证据 / Raw evidence
+### Raw Evidence
 
 <details>
 <summary>Key lines from loader-prod-ss-quadro-20261228.log</summary>
@@ -599,7 +599,7 @@ CANARY_A/B (loader-written)  = 0x0164c0de/0x0165cafe -> intact
 
 ---
 
-### 性能对比 / Performance comparison
+### Performance Comparison
 
 All measurements below were collected **in the same boot** (`621.47` LEGACY, `500 W` power cap, zero HW thermal slowdown / zero HW power braking), toggling `SS0/SS1` and `0x823808` live via `ssdiag --raw-io` with immediate readback verification before and after each arm.
 
@@ -625,7 +625,7 @@ All measurements below were collected **in the same boot** (`621.47` LEGACY, `50
 
 ---
 
-### 限制条件与相关记录 / Limitations and related reports
+### Limitations and Related Reports
 
 - **Untested:** `S3` sleep/resume survival; GSP-RM mode (`EnableGpuFirmware=1`); Linux driver behavior.
 - **Required settings on this host:** `v2.3.0-rc-ampere-diag` (or newer low-descriptor build) to avoid Windows Recovery Mode on Gigabyte X570 BIOS `F41a`; `tools/disable-rtd3.ps1` + Fast Startup off to keep `CANARY` and overrides intact across warm restarts.
