@@ -65,6 +65,14 @@ Full write-up in [`reports/stage2-ocp-and-nvapi-1125mv.md`](reports/stage2-ocp-a
   - Lifting stock `270 A` BA OCP to `330 A` immediately exposed an unstable `+231 MHz` V/F curve (`CUDA error 700`/TDR), empirically confirming `physicsdolphin` `#237 #115` OCP "fake-pass" clamping before retuning to a rock-solid monotonic curve.
 - **Pure-NVAPI `1.125 V` rail-limit unlock (`tools/nvapi_volt_unlock.py`):** `NvAPI_GPU_VoltVoltRailsSetControl` (`0x87C55C8A`, RM `0x2080F214`, `NV_GPU_VOLT_VOLT_RAILS_CONTROL_V1 0x00010AC8`) has **zero GA102 lockout** on Driver `621.47` LEGACY; `+6,250 uV` single-slot canary verified `slot[0]=REL`, `slot[1]=ALT`, `slot[2]=OV`, `slot[3]=VMIN`.
 - **85-minute GTA 6 gaming stability (`10,185` watchdog samples @ `0.5 s`):** peak **`1125.00 mV`**, **`3,439` samples `>1.081 V`** (~28.7 min), **`3,186` samples `>1.100 V`** (~26.6 min), thermal peaks **`85.5 °C` core / `91.8 °C` hotspot / `89.5 °C` GDDR6X**, **`0` crashes and `0` watchdog trips**.
+- **First-ever Full 4-Way Stack `cuBLAS 13` (`8192×8192`) benchmark (`2×` Tensor + Quadro `0x823808` + Stage-2 `330 A` OCP + `1.125 V`, stock `9501 MHz` VRAM, [`results/bench-full-4way-stack-20261229.json`](results/bench-full-4way-stack-20261229.json)):**
+  - `const BF16_FP32acc (2×)`: **`138.13 TFLOPS` (`+16.3%` vs baseline)** · `const FP16_FP32acc (2×)`: **`131.78 TFLOPS` (`+14.0%`, `ch19 = 352.03 A`, `ch18 = 97.70 W`)** · `const FP16_FP16acc`: **`139.69 TFLOPS` (`+11.6%`)** · `const FP32_CUDA`: **`28.77 TFLOPS` (`+14.0%`)**
+  - `rand BF16_FP32acc (2×)`: **`122.63 TF`** clean (`126.63 TF` telem, `ch6 = 19.57 A`) · `rand FP16_FP32acc (2×)`: **`119.34 TF`** clean (`124.00 TF` telem, `ch19 = 272.93 A`) · `rand FP16_FP16acc`: **`130.56 TF` (`+8.3%`)** · `rand TF32_FP32acc (2×)`: **`65.10 TF`** clean (`67.36 TF` telem) · `rand FP32_CUDA`: **`26.54 TF`** (`0` watchdog trips, exact stock restore).
+
+### 5. Round 10 (`TEST-SWIFF-CANARY`) & `621.47` Kernel Driver (`nvlddmkm.sys`) Audit
+Full write-up in [`reports/round10-swiff-and-kernel-audit.md`](reports/round10-swiff-and-kernel-audit.md):
+- **Clean GA102 `SW-IFF` (`0x820088`) falsification at `DSOV = 1`:** Caught 3 concrete bugs in prior community GA104 Phase 4 tests (`0x8200e0`/`0x8200f4` left locked, 63 premature FLRs, no pre-FLR `CMD_READ`), then executed a valid zero-OTP canary with all 4 `NV_FUSE` PLMs open (`0xffffffff`). `IFF_RECORD (0x820050)` accepted `0x023f021c` and `0x820088` latched `0x1`, yet all 3 latch orders returned `0x00000000` on `CMD_READ(540)` (`SRAM_BLOCKED_AT_DSOV1`) — closing `SW-IFF` definitively alongside decrypted stock `FWSEC`/`DEVINIT` (`0` fuse-override refs), all 22/22 `NV_FUSE` PLMs (`0` exclude SEC2 bit 2), and `PPRIV_GPC` combinational `0xbadf1300`.
+- **Static audit of installed Windows `621.47` LEGACY `nvlddmkm.sys` (`1,099` `RM*` keys, `1,232` `NV2080` RM handlers):** Verified zero-risk kernel registry wins (`RML2MaxWaysSysmem = 0` locking 100% of 6 MiB L2 for VRAM, `RmSetPCIERelaxedOrdering = 1`, `RMForceStaticBar1 = 2`), while busting kernel myths (`RMDisableFeatureDisablement`, `RmEmulationQuadro`, `0` `RMFloorsweep*` keys, `PAGE_K` TCC DevID whitelist blocking `0x2208`, and `0x2080e61b` enforcing VBIOS `limitMax`).
 
 ---
 
@@ -78,9 +86,10 @@ Full write-up in [`reports/stage2-ocp-and-nvapi-1125mv.md`](reports/stage2-ocp-a
 | `results/ab-gap-proofs-20261228.json` | Complete same-boot A/B proof JSON (OpenGL Quadro, Tensor LOCKED vs UNLOCKED, `350–500 W` VIX scaling) |
 | `results/bench-unlocked-500w-20261228.json` | `500 W` peak cuBLAS run (`497.4 W` peak, `0 us` HW slowdown) |
 | `results/bench-cublas13-stage2-ocp-20261229.json` | Sanitized Stage-2 VIX OCP + Pure-NVAPI `1.125 V` cuBLAS 13 (`8192×8192`), NVVDD slot canary, per-channel telemetry (`ch18/19/20/6`), and 85-min GTA 6 summary |
+| `results/bench-full-4way-stack-20261229.json` | Sanitized first-ever Full 4-Way Stack (`2×` Tensor + Quadro `0x823808` + Stage-2 `330 A` OCP + `1.125 V`) `cuBLAS 13` (`8192×8192`) benchmark & telemetry JSON |
 | `results/compat-profile-3080ti-fe-sanitized.json` | Sanitized `tools/collect_compat.py` profile (89 fields, 16 verdicts) |
 | `results/ssdiag-ovr-probe-20261228.txt` | Sanitized Windows `ssdiag 0.9.12 --ovr-race` readback output |
-| `reports/` | Hardware reports & submitted upstream write-ups (`#169` comment, `#373` report, VIX `#51` report, and `stage2-ocp-and-nvapi-1125mv.md`) |
+| `reports/` | Hardware reports & upstream write-ups (`#169`, `#373`, VIX `#51`, `stage2-ocp-and-nvapi-1125mv.md`, and `round10-swiff-and-kernel-audit.md`) |
 | `patches/ga102-rounds5-9-diag.patch` | Reference diagnostic patch (against `nv-uefi-unlocker` `8b52895`) used for GA102 Rounds 5–9 read/sense controller probing |
 
 ---

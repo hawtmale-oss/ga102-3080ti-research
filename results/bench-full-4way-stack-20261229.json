@@ -1,0 +1,1501 @@
+{
+  "timestamp": "2026-12-29 01:35:22",
+  "stack": {
+    "tensor_2x": "SS0=0x88888888, SS1=0x8, READOUT_1=0x0",
+    "quadro_gl": "0x823808=0x03900888, READOUT_0=0x300",
+    "vix_stage2_ocp": {
+      "row2_tgp_w": {
+        "min": 100.0,
+        "rated": 350.0,
+        "max": 500.0
+      },
+      "row13_nvvdd_ocp_a": {
+        "min": 0.001,
+        "rated": 300.0,
+        "max": 330.0
+      },
+      "row16_nvvdd_pwr_w": {
+        "min": 10.0,
+        "rated": 110.0,
+        "max": 125.0
+      },
+      "row9_conn1_cur_a": {
+        "min": 1.0,
+        "rated": 19.0,
+        "max": 21.5
+      }
+    },
+    "drs_cuda_force_p2": 0
+  },
+  "preflight_temps": {
+    "core_c": 38.53,
+    "hotspot_c": 44.5,
+    "gddr6x_c": 41.75
+  },
+  "vf_curve": {
+    "monotonic": true,
+    "mem_preserved": true,
+    "orig_mem_deltas_khz": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "key_points": {
+      "pt0": {
+        "mhz": 285.0,
+        "mv": 450.0,
+        "delta_mhz": 75.0
+      },
+      "pt64": {
+        "mhz": 1695.0,
+        "mv": 850.0,
+        "delta_mhz": 75.0
+      },
+      "pt80": {
+        "mhz": 1890.0,
+        "mv": 950.0,
+        "delta_mhz": 75.0
+      },
+      "pt95": {
+        "mhz": 2025.0,
+        "mv": 1043.75,
+        "delta_mhz": 75.0
+      },
+      "pt96": {
+        "mhz": 2070.0,
+        "mv": 1050.0,
+        "delta_mhz": 135.0
+      },
+      "pt98": {
+        "mhz": 2100.0,
+        "mv": 1062.5,
+        "delta_mhz": 150.0
+      },
+      "pt101": {
+        "mhz": 2115.0,
+        "mv": 1081.25,
+        "delta_mhz": 150.0
+      },
+      "pt104": {
+        "mhz": 2145.0,
+        "mv": 1100.0,
+        "delta_mhz": 180.0
+      },
+      "pt106": {
+        "mhz": 2175.0,
+        "mv": 1112.5,
+        "delta_mhz": 195.0
+      },
+      "pt108": {
+        "mhz": 2190.0,
+        "mv": 1125.0,
+        "delta_mhz": 210.0
+      },
+      "pt126": {
+        "mhz": 2190.0,
+        "mv": 1237.5,
+        "delta_mhz": 210.0
+      },
+      "pt130": {
+        "mhz": 9251.0,
+        "mv": 837.5,
+        "delta_mhz": 0.0
+      },
+      "pt131": {
+        "mhz": 9501.0,
+        "mv": 837.5,
+        "delta_mhz": 0.0
+      }
+    }
+  },
+  "watchdog_limits": {
+    "core_c": 87.0,
+    "hotspot_c": 95.0,
+    "gddr6x_c": 100.0
+  },
+  "watchdog_trips": [],
+  "run_a_1081mv": {
+    "volt_status_pre": {
+      "curr_mv": 768.75,
+      "rel_mv": 1081.25,
+      "alt_mv": 1100.0,
+      "ov_mv": 1100.0,
+      "max_mv": 1081.25,
+      "vmin_mv": 756.25
+    },
+    "clean_unmodified": {
+      "cuda_dir": "cublas64_13.dll (CUDA 13)",
+      "pre_smi": {
+        "power_w": 28.5,
+        "limit_w": 500.0,
+        "gr_mhz": 210,
+        "mem_mhz": 405,
+        "temp_c": 38.62
+      },
+      "const_237_112": {
+        "FP16_FP32acc": {
+          "tflops": 127.1,
+          "ms_per_iter": 8.651,
+          "power_avg_w": 55.4,
+          "power_max_w": 77.6,
+          "gr_avg_mhz": 1665.0,
+          "gr_max_mhz": 1665,
+          "temp_max_c": 43.7,
+          "post_smi": {
+            "power_w": 77.6,
+            "limit_w": 500.0,
+            "gr_mhz": 1665,
+            "mem_mhz": 9501,
+            "temp_c": 43.72
+          },
+          "samples": 2
+        },
+        "BF16_FP32acc": {
+          "tflops": 138.13,
+          "ms_per_iter": 7.96,
+          "power_avg_w": 158.7,
+          "power_max_w": 194.1,
+          "gr_avg_mhz": 2032.5,
+          "gr_max_mhz": 2115,
+          "temp_max_c": 48.4,
+          "post_smi": {
+            "power_w": 194.06,
+            "limit_w": 500.0,
+            "gr_mhz": 1950,
+            "mem_mhz": 9501,
+            "temp_c": 48.38
+          },
+          "samples": 2
+        },
+        "FP16_FP16acc": {
+          "tflops": 139.69,
+          "ms_per_iter": 7.871,
+          "power_avg_w": 248.4,
+          "power_max_w": 248.4,
+          "gr_avg_mhz": 2100.0,
+          "gr_max_mhz": 2100,
+          "temp_max_c": 43.8,
+          "post_smi": {
+            "power_w": 287.99,
+            "limit_w": 500.0,
+            "gr_mhz": 2025,
+            "mem_mhz": 9501,
+            "temp_c": 49.28
+          },
+          "samples": 2
+        },
+        "TF32_FP32acc": {
+          "tflops": 71.68,
+          "ms_per_iter": 15.34,
+          "power_avg_w": 295.3,
+          "power_max_w": 324.5,
+          "gr_avg_mhz": 2092.5,
+          "gr_max_mhz": 2100,
+          "temp_max_c": 51.5,
+          "post_smi": {
+            "power_w": 354.49,
+            "limit_w": 500.0,
+            "gr_mhz": 2100,
+            "mem_mhz": 9501,
+            "temp_c": 49.09
+          },
+          "samples": 4
+        },
+        "FP32_CUDA": {
+          "tflops": 28.77,
+          "ms_per_iter": 38.214,
+          "power_avg_w": 357.4,
+          "power_max_w": 378.2,
+          "gr_avg_mhz": 1977.0,
+          "gr_max_mhz": 1995,
+          "temp_max_c": 52.2,
+          "post_smi": {
+            "power_w": 350.96,
+            "limit_w": 500.0,
+            "gr_mhz": 2100,
+            "mem_mhz": 9501,
+            "temp_c": 46.88
+          },
+          "samples": 5
+        }
+      },
+      "random_high_power": {
+        "FP16_FP32acc": {
+          "tflops": 118.77,
+          "ms_per_iter": 9.257,
+          "power_avg_w": 412.2,
+          "power_max_w": 480.9,
+          "gr_avg_mhz": 1791.0,
+          "gr_max_mhz": 1800,
+          "temp_max_c": 55.2,
+          "post_smi": {
+            "power_w": 480.5,
+            "limit_w": 500.0,
+            "gr_mhz": 1950,
+            "mem_mhz": 9501,
+            "temp_c": 55.09
+          },
+          "samples": 10
+        },
+        "BF16_FP32acc": {
+          "tflops": 122.63,
+          "ms_per_iter": 8.966,
+          "power_avg_w": 467.0,
+          "power_max_w": 485.2,
+          "gr_avg_mhz": 1842.0,
+          "gr_max_mhz": 1845,
+          "temp_max_c": 56.5,
+          "post_smi": {
+            "power_w": 484.04,
+            "limit_w": 500.0,
+            "gr_mhz": 1830,
+            "mem_mhz": 9501,
+            "temp_c": 56.78
+          },
+          "samples": 10
+        },
+        "FP16_FP16acc": {
+          "tflops": 130.56,
+          "ms_per_iter": 8.421,
+          "power_avg_w": 468.2,
+          "power_max_w": 498.3,
+          "gr_avg_mhz": 1870.0,
+          "gr_max_mhz": 1875,
+          "temp_max_c": 58.5,
+          "post_smi": {
+            "power_w": 499.53,
+            "limit_w": 500.0,
+            "gr_mhz": 1860,
+            "mem_mhz": 9501,
+            "temp_c": 59.47
+          },
+          "samples": 9
+        },
+        "TF32_FP32acc": {
+          "tflops": 64.1,
+          "ms_per_iter": 17.153,
+          "power_avg_w": 476.9,
+          "power_max_w": 487.4,
+          "gr_avg_mhz": 1880.8,
+          "gr_max_mhz": 1890,
+          "temp_max_c": 60.2,
+          "post_smi": {
+            "power_w": 487.44,
+            "limit_w": 500.0,
+            "gr_mhz": 1860,
+            "mem_mhz": 9501,
+            "temp_c": 60.12
+          },
+          "samples": 13
+        },
+        "FP32_CUDA": {
+          "tflops": 26.27,
+          "ms_per_iter": 41.848,
+          "power_avg_w": 479.6,
+          "power_max_w": 489.6,
+          "gr_avg_mhz": 1905.0,
+          "gr_max_mhz": 1905,
+          "temp_max_c": 62.2,
+          "post_smi": {
+            "power_w": 487.21,
+            "limit_w": 500.0,
+            "gr_mhz": 1905,
+            "mem_mhz": 9501,
+            "temp_c": 62.16
+          },
+          "samples": 14
+        }
+      }
+    },
+    "telemetry": {
+      "pre_smi": {
+        "pstate": "P0",
+        "power_w": 419.67,
+        "limit_w": 500.0,
+        "gr_mhz": 2100,
+        "mem_mhz": 9501,
+        "temp_c": 54.88
+      },
+      "const_237_112": {
+        "FP16_FP32acc": {
+          "tflops": 129.49,
+          "ms_per_iter": 8.491,
+          "power_avg_w": 306.8,
+          "power_max_w": 330.5,
+          "gr_avg_mhz": 2010.0,
+          "gr_max_mhz": 2100,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 58.8,
+          "nvapi_core_mv_avg": 978.5,
+          "nvapi_core_mv_min": 968.8,
+          "nvapi_core_mv_max": 987.5,
+          "nvapi_s1_hotspot_max_c": 65.6,
+          "nvapi_s6_mem_max_c": 62.0,
+          "ch0_tgp_avg_w": 306.0,
+          "ch0_tgp_max_w": 372.95,
+          "ch5_conn1_max_a": 12.39,
+          "ch6_conn2_max_a": 13.29,
+          "ch15_connsum_max_w": 309.07,
+          "ch18_nvvdd_ba_avg_w": 75.94,
+          "ch18_nvvdd_ba_max_w": 86.6,
+          "ch19_nvvdd_ocp_avg_a": 272.31,
+          "ch19_nvvdd_ocp_max_a": 312.77,
+          "ch20_msvdd_ocp_avg_a": 78.0,
+          "ch20_msvdd_ocp_max_a": 87.03,
+          "perf_reason_counts": {
+            "Reliability": 1
+          },
+          "perf_samples": 1,
+          "nv_samples": 9,
+          "smi_samples": 2,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 283.03,
+            "limit_w": 500.0,
+            "gr_mhz": 1920,
+            "mem_mhz": 9501,
+            "temp_c": 58.78
+          }
+        },
+        "BF16_FP32acc": {
+          "tflops": 132.21,
+          "ms_per_iter": 8.317,
+          "power_avg_w": 229.5,
+          "power_max_w": 250.0,
+          "gr_avg_mhz": 2040.0,
+          "gr_max_mhz": 2100,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 59.4,
+          "nvapi_core_mv_avg": 1024.3,
+          "nvapi_core_mv_min": 1018.8,
+          "nvapi_core_mv_max": 1043.8,
+          "nvapi_s1_hotspot_max_c": 66.2,
+          "nvapi_s6_mem_max_c": 62.8,
+          "ch0_tgp_avg_w": 341.35,
+          "ch0_tgp_max_w": 400.47,
+          "ch5_conn1_max_a": 13.57,
+          "ch6_conn2_max_a": 14.46,
+          "ch15_connsum_max_w": 333.3,
+          "ch18_nvvdd_ba_avg_w": 39.34,
+          "ch18_nvvdd_ba_max_w": 85.22,
+          "ch19_nvvdd_ocp_avg_a": 241.06,
+          "ch19_nvvdd_ocp_max_a": 309.74,
+          "ch20_msvdd_ocp_avg_a": 73.46,
+          "ch20_msvdd_ocp_max_a": 89.74,
+          "perf_reason_counts": {
+            "Reliability": 1
+          },
+          "perf_samples": 1,
+          "nv_samples": 9,
+          "smi_samples": 2,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 250.01,
+            "limit_w": 500.0,
+            "gr_mhz": 1980,
+            "mem_mhz": 9501,
+            "temp_c": 59.41
+          }
+        },
+        "FP16_FP16acc": {
+          "tflops": 132.56,
+          "ms_per_iter": 8.294,
+          "power_avg_w": 274.8,
+          "power_max_w": 299.6,
+          "gr_avg_mhz": 2032.5,
+          "gr_max_mhz": 2085,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 54.8,
+          "nvapi_core_mv_avg": 1062.5,
+          "nvapi_core_mv_min": 1062.5,
+          "nvapi_core_mv_max": 1062.5,
+          "nvapi_s1_hotspot_max_c": 66.1,
+          "nvapi_s6_mem_max_c": 62.5,
+          "ch0_tgp_avg_w": 295.22,
+          "ch0_tgp_max_w": 369.63,
+          "ch5_conn1_max_a": 12.63,
+          "ch6_conn2_max_a": 12.51,
+          "ch15_connsum_max_w": 302.85,
+          "ch18_nvvdd_ba_avg_w": 68.96,
+          "ch18_nvvdd_ba_max_w": 88.73,
+          "ch19_nvvdd_ocp_avg_a": 230.64,
+          "ch19_nvvdd_ocp_max_a": 295.01,
+          "ch20_msvdd_ocp_avg_a": 64.11,
+          "ch20_msvdd_ocp_max_a": 78.3,
+          "perf_reason_counts": {
+            "SW Power Cap": 1
+          },
+          "perf_samples": 1,
+          "nv_samples": 9,
+          "smi_samples": 2,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 313.56,
+            "limit_w": 500.0,
+            "gr_mhz": 2100,
+            "mem_mhz": 9501,
+            "temp_c": 58.38
+          }
+        },
+        "TF32_FP32acc": {
+          "tflops": 69.45,
+          "ms_per_iter": 15.832,
+          "power_avg_w": 310.8,
+          "power_max_w": 313.6,
+          "gr_avg_mhz": 2090.0,
+          "gr_max_mhz": 2100,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 59.2,
+          "nvapi_core_mv_avg": 1072.1,
+          "nvapi_core_mv_min": 1050.0,
+          "nvapi_core_mv_max": 1075.0,
+          "nvapi_s1_hotspot_max_c": 67.7,
+          "nvapi_s6_mem_max_c": 64.0,
+          "ch0_tgp_avg_w": 414.42,
+          "ch0_tgp_max_w": 447.36,
+          "ch5_conn1_max_a": 14.68,
+          "ch6_conn2_max_a": 16.33,
+          "ch15_connsum_max_w": 372.76,
+          "ch18_nvvdd_ba_avg_w": 75.09,
+          "ch18_nvvdd_ba_max_w": 82.88,
+          "ch19_nvvdd_ocp_avg_a": 267.24,
+          "ch19_nvvdd_ocp_max_a": 280.32,
+          "ch20_msvdd_ocp_avg_a": 87.1,
+          "ch20_msvdd_ocp_max_a": 89.1,
+          "perf_reason_counts": {
+            "SW Power Cap": 2,
+            "Reliability": 1
+          },
+          "perf_samples": 2,
+          "nv_samples": 17,
+          "smi_samples": 3,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 341.6,
+            "limit_w": 500.0,
+            "gr_mhz": 2100,
+            "mem_mhz": 9501,
+            "temp_c": 60.84
+          }
+        },
+        "FP32_CUDA": {
+          "tflops": 28.81,
+          "ms_per_iter": 38.17,
+          "power_avg_w": 379.0,
+          "power_max_w": 411.0,
+          "gr_avg_mhz": 2010.0,
+          "gr_max_mhz": 2100,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 60.7,
+          "nvapi_core_mv_avg": 1018.1,
+          "nvapi_core_mv_min": 1006.2,
+          "nvapi_core_mv_max": 1018.8,
+          "nvapi_s1_hotspot_max_c": 70.1,
+          "nvapi_s6_mem_max_c": 64.3,
+          "ch0_tgp_avg_w": 421.02,
+          "ch0_tgp_max_w": 424.59,
+          "ch5_conn1_max_a": 13.93,
+          "ch6_conn2_max_a": 15.82,
+          "ch15_connsum_max_w": 357.82,
+          "ch18_nvvdd_ba_avg_w": 82.72,
+          "ch18_nvvdd_ba_max_w": 83.74,
+          "ch19_nvvdd_ocp_avg_a": 307.16,
+          "ch19_nvvdd_ocp_max_a": 312.62,
+          "ch20_msvdd_ocp_avg_a": 66.83,
+          "ch20_msvdd_ocp_max_a": 70.65,
+          "perf_reason_counts": {
+            "Reliability": 1,
+            "SW Power Cap": 1
+          },
+          "perf_samples": 2,
+          "nv_samples": 19,
+          "smi_samples": 4,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 407.94,
+            "limit_w": 500.0,
+            "gr_mhz": 2070,
+            "mem_mhz": 9501,
+            "temp_c": 60.91
+          }
+        }
+      },
+      "random_high_power": {
+        "FP16_FP32acc": {
+          "tflops": 119.12,
+          "ms_per_iter": 9.231,
+          "power_avg_w": 438.0,
+          "power_max_w": 492.1,
+          "gr_avg_mhz": 1781.7,
+          "gr_max_mhz": 1815,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 63.4,
+          "nvapi_core_mv_avg": 883.6,
+          "nvapi_core_mv_min": 875.0,
+          "nvapi_core_mv_max": 900.0,
+          "nvapi_s1_hotspot_max_c": 74.6,
+          "nvapi_s6_mem_max_c": 66.9,
+          "ch0_tgp_avg_w": 492.95,
+          "ch0_tgp_max_w": 502.47,
+          "ch5_conn1_max_a": 16.54,
+          "ch6_conn2_max_a": 19.04,
+          "ch15_connsum_max_w": 425.95,
+          "ch18_nvvdd_ba_avg_w": 47.32,
+          "ch18_nvvdd_ba_max_w": 66.65,
+          "ch19_nvvdd_ocp_avg_a": 258.22,
+          "ch19_nvvdd_ocp_max_a": 264.7,
+          "ch20_msvdd_ocp_avg_a": 72.78,
+          "ch20_msvdd_ocp_max_a": 74.9,
+          "perf_reason_counts": {
+            "SW Power Cap": 5
+          },
+          "perf_samples": 5,
+          "nv_samples": 47,
+          "smi_samples": 9,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 493.94,
+            "limit_w": 500.0,
+            "gr_mhz": 1785,
+            "mem_mhz": 9501,
+            "temp_c": 63.59
+          }
+        },
+        "BF16_FP32acc": {
+          "tflops": 122.86,
+          "ms_per_iter": 8.949,
+          "power_avg_w": 480.2,
+          "power_max_w": 493.5,
+          "gr_avg_mhz": 1806.7,
+          "gr_max_mhz": 1830,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 64.5,
+          "nvapi_core_mv_avg": 894.8,
+          "nvapi_core_mv_min": 881.2,
+          "nvapi_core_mv_max": 906.2,
+          "nvapi_s1_hotspot_max_c": 75.9,
+          "nvapi_s6_mem_max_c": 67.8,
+          "ch0_tgp_avg_w": 492.6,
+          "ch0_tgp_max_w": 501.56,
+          "ch5_conn1_max_a": 16.48,
+          "ch6_conn2_max_a": 18.98,
+          "ch15_connsum_max_w": 424.86,
+          "ch18_nvvdd_ba_avg_w": 58.38,
+          "ch18_nvvdd_ba_max_w": 64.6,
+          "ch19_nvvdd_ocp_avg_a": 248.48,
+          "ch19_nvvdd_ocp_max_a": 257.25,
+          "ch20_msvdd_ocp_avg_a": 75.75,
+          "ch20_msvdd_ocp_max_a": 79.05,
+          "perf_reason_counts": {
+            "SW Power Cap": 5
+          },
+          "perf_samples": 5,
+          "nv_samples": 46,
+          "smi_samples": 9,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 492.01,
+            "limit_w": 500.0,
+            "gr_mhz": 1830,
+            "mem_mhz": 9501,
+            "temp_c": 64.28
+          }
+        },
+        "FP16_FP16acc": {
+          "tflops": 126.45,
+          "ms_per_iter": 8.695,
+          "power_avg_w": 470.6,
+          "power_max_w": 494.1,
+          "gr_avg_mhz": 1856.7,
+          "gr_max_mhz": 1875,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 65.4,
+          "nvapi_core_mv_avg": 922.7,
+          "nvapi_core_mv_min": 918.8,
+          "nvapi_core_mv_max": 937.5,
+          "nvapi_s1_hotspot_max_c": 77.2,
+          "nvapi_s6_mem_max_c": 68.9,
+          "ch0_tgp_avg_w": 493.9,
+          "ch0_tgp_max_w": 500.74,
+          "ch5_conn1_max_a": 16.47,
+          "ch6_conn2_max_a": 19.0,
+          "ch15_connsum_max_w": 424.86,
+          "ch18_nvvdd_ba_avg_w": 53.52,
+          "ch18_nvvdd_ba_max_w": 64.54,
+          "ch19_nvvdd_ocp_avg_a": 246.38,
+          "ch19_nvvdd_ocp_max_a": 251.11,
+          "ch20_msvdd_ocp_avg_a": 68.92,
+          "ch20_msvdd_ocp_max_a": 70.6,
+          "perf_reason_counts": {
+            "SW Power Cap": 5
+          },
+          "perf_samples": 5,
+          "nv_samples": 46,
+          "smi_samples": 9,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 494.3,
+            "limit_w": 500.0,
+            "gr_mhz": 1845,
+            "mem_mhz": 9501,
+            "temp_c": 65.53
+          }
+        },
+        "TF32_FP32acc": {
+          "tflops": 67.36,
+          "ms_per_iter": 16.323,
+          "power_avg_w": 476.1,
+          "power_max_w": 497.6,
+          "gr_avg_mhz": 1865.5,
+          "gr_max_mhz": 1875,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 66.7,
+          "nvapi_core_mv_avg": 928.9,
+          "nvapi_core_mv_min": 900.0,
+          "nvapi_core_mv_max": 937.5,
+          "nvapi_s1_hotspot_max_c": 80.1,
+          "nvapi_s6_mem_max_c": 70.4,
+          "ch0_tgp_avg_w": 496.56,
+          "ch0_tgp_max_w": 508.79,
+          "ch5_conn1_max_a": 16.79,
+          "ch6_conn2_max_a": 19.4,
+          "ch15_connsum_max_w": 433.51,
+          "ch18_nvvdd_ba_avg_w": 48.36,
+          "ch18_nvvdd_ba_max_w": 59.41,
+          "ch19_nvvdd_ocp_avg_a": 224.82,
+          "ch19_nvvdd_ocp_max_a": 233.17,
+          "ch20_msvdd_ocp_avg_a": 70.47,
+          "ch20_msvdd_ocp_max_a": 75.39,
+          "perf_reason_counts": {
+            "SW Power Cap": 6
+          },
+          "perf_samples": 6,
+          "nv_samples": 56,
+          "smi_samples": 11,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 499.48,
+            "limit_w": 500.0,
+            "gr_mhz": 1875,
+            "mem_mhz": 9501,
+            "temp_c": 67.12
+          }
+        },
+        "FP32_CUDA": {
+          "tflops": 26.9,
+          "ms_per_iter": 40.869,
+          "power_avg_w": 484.1,
+          "power_max_w": 495.1,
+          "gr_avg_mhz": 1884.2,
+          "gr_max_mhz": 1890,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 67.7,
+          "nvapi_core_mv_avg": 941.4,
+          "nvapi_core_mv_min": 937.5,
+          "nvapi_core_mv_max": 956.2,
+          "nvapi_s1_hotspot_max_c": 82.0,
+          "nvapi_s6_mem_max_c": 71.1,
+          "ch0_tgp_avg_w": 495.54,
+          "ch0_tgp_max_w": 503.95,
+          "ch5_conn1_max_a": 16.61,
+          "ch6_conn2_max_a": 19.16,
+          "ch15_connsum_max_w": 428.65,
+          "ch18_nvvdd_ba_avg_w": 69.92,
+          "ch18_nvvdd_ba_max_w": 71.61,
+          "ch19_nvvdd_ocp_avg_a": 270.62,
+          "ch19_nvvdd_ocp_max_a": 281.24,
+          "ch20_msvdd_ocp_avg_a": 60.12,
+          "ch20_msvdd_ocp_max_a": 65.07,
+          "perf_reason_counts": {
+            "SW Power Cap": 7
+          },
+          "perf_samples": 7,
+          "nv_samples": 63,
+          "smi_samples": 13,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 494.77,
+            "limit_w": 500.0,
+            "gr_mhz": 1890,
+            "mem_mhz": 9501,
+            "temp_c": 67.66
+          }
+        }
+      }
+    }
+  },
+  "run_b_1125mv": {
+    "volt_status_pre": {
+      "curr_mv": 1125.0,
+      "rel_mv": 1125.0,
+      "alt_mv": 1125.0,
+      "ov_mv": 1125.0,
+      "max_mv": 1125.0,
+      "vmin_mv": 743.75
+    },
+    "volt_ctrl_pre": {
+      "pct": 0,
+      "nvvdd_type": 1,
+      "nvvdd_deltas_uv": [
+        43750,
+        25000,
+        25000,
+        0,
+        0,
+        0
+      ],
+      "msvdd_type": 3,
+      "msvdd_deltas_uv": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "clean_unmodified": {
+      "cuda_dir": "cublas64_13.dll (CUDA 13)",
+      "pre_smi": {
+        "power_w": 446.24,
+        "limit_w": 500.0,
+        "gr_mhz": 2085,
+        "mem_mhz": 9501,
+        "temp_c": 62.72
+      },
+      "const_237_112": {
+        "FP16_FP32acc": {
+          "tflops": 131.78,
+          "ms_per_iter": 8.344,
+          "power_avg_w": 295.3,
+          "power_max_w": 295.3,
+          "gr_avg_mhz": 1935.0,
+          "gr_max_mhz": 1935,
+          "temp_max_c": 59.7,
+          "post_smi": {
+            "power_w": 271.42,
+            "limit_w": 500.0,
+            "gr_mhz": 1890,
+            "mem_mhz": 9501,
+            "temp_c": 64.0
+          },
+          "samples": 2
+        },
+        "BF16_FP32acc": {
+          "tflops": 132.84,
+          "ms_per_iter": 8.277,
+          "power_avg_w": 248.5,
+          "power_max_w": 271.4,
+          "gr_avg_mhz": 1927.5,
+          "gr_max_mhz": 1965,
+          "temp_max_c": 64.0,
+          "post_smi": {
+            "power_w": 271.6,
+            "limit_w": 500.0,
+            "gr_mhz": 2100,
+            "mem_mhz": 9501,
+            "temp_c": 62.75
+          },
+          "samples": 2
+        },
+        "FP16_FP16acc": {
+          "tflops": 134.11,
+          "ms_per_iter": 8.199,
+          "power_avg_w": 291.4,
+          "power_max_w": 311.2,
+          "gr_avg_mhz": 2077.5,
+          "gr_max_mhz": 2100,
+          "temp_max_c": 63.8,
+          "post_smi": {
+            "power_w": 311.25,
+            "limit_w": 500.0,
+            "gr_mhz": 2055,
+            "mem_mhz": 9501,
+            "temp_c": 63.84
+          },
+          "samples": 2
+        },
+        "TF32_FP32acc": {
+          "tflops": 71.16,
+          "ms_per_iter": 15.451,
+          "power_avg_w": 328.2,
+          "power_max_w": 351.2,
+          "gr_avg_mhz": 2107.5,
+          "gr_max_mhz": 2115,
+          "temp_max_c": 65.4,
+          "post_smi": {
+            "power_w": 359.7,
+            "limit_w": 500.0,
+            "gr_mhz": 2115,
+            "mem_mhz": 9501,
+            "temp_c": 66.38
+          },
+          "samples": 4
+        },
+        "FP32_CUDA": {
+          "tflops": 27.7,
+          "ms_per_iter": 39.686,
+          "power_avg_w": 379.0,
+          "power_max_w": 397.6,
+          "gr_avg_mhz": 1998.0,
+          "gr_max_mhz": 2010,
+          "temp_max_c": 65.8,
+          "post_smi": {
+            "power_w": 393.27,
+            "limit_w": 500.0,
+            "gr_mhz": 2115,
+            "mem_mhz": 9501,
+            "temp_c": 64.88
+          },
+          "samples": 5
+        }
+      },
+      "random_high_power": {
+        "FP16_FP32acc": {
+          "tflops": 119.34,
+          "ms_per_iter": 9.213,
+          "power_avg_w": 427.0,
+          "power_max_w": 488.6,
+          "gr_avg_mhz": 1770.0,
+          "gr_max_mhz": 1785,
+          "temp_max_c": 67.6,
+          "post_smi": {
+            "power_w": 488.44,
+            "limit_w": 500.0,
+            "gr_mhz": 1770,
+            "mem_mhz": 9501,
+            "temp_c": 67.78
+          },
+          "samples": 10
+        },
+        "BF16_FP32acc": {
+          "tflops": 121.63,
+          "ms_per_iter": 9.04,
+          "power_avg_w": 471.2,
+          "power_max_w": 488.1,
+          "gr_avg_mhz": 1789.5,
+          "gr_max_mhz": 1800,
+          "temp_max_c": 68.4,
+          "post_smi": {
+            "power_w": 469.41,
+            "limit_w": 500.0,
+            "gr_mhz": 2115,
+            "mem_mhz": 9501,
+            "temp_c": 63.06
+          },
+          "samples": 10
+        },
+        "FP16_FP16acc": {
+          "tflops": 125.39,
+          "ms_per_iter": 8.769,
+          "power_avg_w": 467.5,
+          "power_max_w": 497.5,
+          "gr_avg_mhz": 1849.5,
+          "gr_max_mhz": 1860,
+          "temp_max_c": 69.7,
+          "post_smi": {
+            "power_w": 486.03,
+            "limit_w": 500.0,
+            "gr_mhz": 2025,
+            "mem_mhz": 9501,
+            "temp_c": 69.88
+          },
+          "samples": 10
+        },
+        "TF32_FP32acc": {
+          "tflops": 65.1,
+          "ms_per_iter": 16.89,
+          "power_avg_w": 472.7,
+          "power_max_w": 498.0,
+          "gr_avg_mhz": 1867.5,
+          "gr_max_mhz": 1875,
+          "temp_max_c": 70.5,
+          "post_smi": {
+            "power_w": 497.43,
+            "limit_w": 500.0,
+            "gr_mhz": 1860,
+            "mem_mhz": 9501,
+            "temp_c": 70.53
+          },
+          "samples": 12
+        },
+        "FP32_CUDA": {
+          "tflops": 26.54,
+          "ms_per_iter": 41.424,
+          "power_avg_w": 492.5,
+          "power_max_w": 497.4,
+          "gr_avg_mhz": 1872.9,
+          "gr_max_mhz": 1875,
+          "temp_max_c": 71.2,
+          "post_smi": {
+            "power_w": 496.57,
+            "limit_w": 500.0,
+            "gr_mhz": 1860,
+            "mem_mhz": 9501,
+            "temp_c": 65.53
+          },
+          "samples": 14
+        }
+      }
+    },
+    "telemetry": {
+      "pre_smi": {
+        "pstate": "P0",
+        "power_w": 462.28,
+        "limit_w": 500.0,
+        "gr_mhz": 2130,
+        "mem_mhz": 9501,
+        "temp_c": 65.53
+      },
+      "const_237_112": {
+        "FP16_FP32acc": {
+          "tflops": 131.5,
+          "ms_per_iter": 8.361,
+          "power_avg_w": 384.9,
+          "power_max_w": 384.9,
+          "gr_avg_mhz": 1905.0,
+          "gr_max_mhz": 1905,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 63.9,
+          "nvapi_core_mv_avg": 954.2,
+          "nvapi_core_mv_min": 950.0,
+          "nvapi_core_mv_max": 962.5,
+          "nvapi_s1_hotspot_max_c": 75.1,
+          "nvapi_s6_mem_max_c": 71.4,
+          "ch0_tgp_avg_w": 316.52,
+          "ch0_tgp_max_w": 386.41,
+          "ch5_conn1_max_a": 12.88,
+          "ch6_conn2_max_a": 13.67,
+          "ch15_connsum_max_w": 319.66,
+          "ch18_nvvdd_ba_avg_w": 87.96,
+          "ch18_nvvdd_ba_max_w": 97.7,
+          "ch19_nvvdd_ocp_avg_a": 327.42,
+          "ch19_nvvdd_ocp_max_a": 352.03,
+          "ch20_msvdd_ocp_avg_a": 87.75,
+          "ch20_msvdd_ocp_max_a": 92.15,
+          "perf_reason_counts": {
+            "SW Power Cap": 1
+          },
+          "perf_samples": 1,
+          "nv_samples": 9,
+          "smi_samples": 2,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 364.08,
+            "limit_w": 500.0,
+            "gr_mhz": 1890,
+            "mem_mhz": 9501,
+            "temp_c": 68.06
+          }
+        },
+        "BF16_FP32acc": {
+          "tflops": 131.29,
+          "ms_per_iter": 8.374,
+          "power_avg_w": 334.0,
+          "power_max_w": 364.1,
+          "gr_avg_mhz": 1920.0,
+          "gr_max_mhz": 1950,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 68.1,
+          "nvapi_core_mv_avg": 1016.7,
+          "nvapi_core_mv_min": 1006.2,
+          "nvapi_core_mv_max": 1087.5,
+          "nvapi_s1_hotspot_max_c": 75.8,
+          "nvapi_s6_mem_max_c": 72.2,
+          "ch0_tgp_avg_w": 356.44,
+          "ch0_tgp_max_w": 413.32,
+          "ch5_conn1_max_a": 13.75,
+          "ch6_conn2_max_a": 14.88,
+          "ch15_connsum_max_w": 344.37,
+          "ch18_nvvdd_ba_avg_w": 75.36,
+          "ch18_nvvdd_ba_max_w": 85.51,
+          "ch19_nvvdd_ocp_avg_a": 272.85,
+          "ch19_nvvdd_ocp_max_a": 306.58,
+          "ch20_msvdd_ocp_avg_a": 82.31,
+          "ch20_msvdd_ocp_max_a": 91.24,
+          "perf_reason_counts": {
+            "SW Power Cap": 1
+          },
+          "perf_samples": 1,
+          "nv_samples": 9,
+          "smi_samples": 2,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 303.83,
+            "limit_w": 500.0,
+            "gr_mhz": 1950,
+            "mem_mhz": 9501,
+            "temp_c": 68.09
+          }
+        },
+        "FP16_FP16acc": {
+          "tflops": 133.01,
+          "ms_per_iter": 8.266,
+          "power_avg_w": 289.1,
+          "power_max_w": 289.1,
+          "gr_avg_mhz": 2130.0,
+          "gr_max_mhz": 2130,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 64.8,
+          "nvapi_core_mv_avg": 1061.1,
+          "nvapi_core_mv_min": 1050.0,
+          "nvapi_core_mv_max": 1062.5,
+          "nvapi_s1_hotspot_max_c": 75.7,
+          "nvapi_s6_mem_max_c": 71.8,
+          "ch0_tgp_avg_w": 336.96,
+          "ch0_tgp_max_w": 387.24,
+          "ch5_conn1_max_a": 13.28,
+          "ch6_conn2_max_a": 13.13,
+          "ch15_connsum_max_w": 318.05,
+          "ch18_nvvdd_ba_avg_w": 75.21,
+          "ch18_nvvdd_ba_max_w": 86.06,
+          "ch19_nvvdd_ocp_avg_a": 265.44,
+          "ch19_nvvdd_ocp_max_a": 295.73,
+          "ch20_msvdd_ocp_avg_a": 71.91,
+          "ch20_msvdd_ocp_max_a": 78.77,
+          "perf_reason_counts": {
+            "SW Power Cap": 1
+          },
+          "perf_samples": 1,
+          "nv_samples": 9,
+          "smi_samples": 2,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 340.16,
+            "limit_w": 500.0,
+            "gr_mhz": 2055,
+            "mem_mhz": 9501,
+            "temp_c": 68.53
+          }
+        },
+        "TF32_FP32acc": {
+          "tflops": 67.11,
+          "ms_per_iter": 16.385,
+          "power_avg_w": 352.5,
+          "power_max_w": 369.3,
+          "gr_avg_mhz": 2066.2,
+          "gr_max_mhz": 2070,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 69.8,
+          "nvapi_core_mv_avg": 1068.4,
+          "nvapi_core_mv_min": 1062.5,
+          "nvapi_core_mv_max": 1093.8,
+          "nvapi_s1_hotspot_max_c": 77.5,
+          "nvapi_s6_mem_max_c": 73.2,
+          "ch0_tgp_avg_w": 430.0,
+          "ch0_tgp_max_w": 455.75,
+          "ch5_conn1_max_a": 15.21,
+          "ch6_conn2_max_a": 16.48,
+          "ch15_connsum_max_w": 379.38,
+          "ch18_nvvdd_ba_avg_w": 81.08,
+          "ch18_nvvdd_ba_max_w": 86.94,
+          "ch19_nvvdd_ocp_avg_a": 269.89,
+          "ch19_nvvdd_ocp_max_a": 284.06,
+          "ch20_msvdd_ocp_avg_a": 87.66,
+          "ch20_msvdd_ocp_max_a": 89.68,
+          "perf_reason_counts": {
+            "SW Power Cap": 2
+          },
+          "perf_samples": 2,
+          "nv_samples": 18,
+          "smi_samples": 4,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 374.66,
+            "limit_w": 500.0,
+            "gr_mhz": 2115,
+            "mem_mhz": 9501,
+            "temp_c": 66.38
+          }
+        },
+        "FP32_CUDA": {
+          "tflops": 28.61,
+          "ms_per_iter": 38.428,
+          "power_avg_w": 386.0,
+          "power_max_w": 401.4,
+          "gr_avg_mhz": 1961.2,
+          "gr_max_mhz": 1965,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 69.7,
+          "nvapi_core_mv_avg": 1010.0,
+          "nvapi_core_mv_min": 1006.2,
+          "nvapi_core_mv_max": 1018.8,
+          "nvapi_s1_hotspot_max_c": 79.2,
+          "nvapi_s6_mem_max_c": 73.1,
+          "ch0_tgp_avg_w": 436.15,
+          "ch0_tgp_max_w": 442.88,
+          "ch5_conn1_max_a": 14.7,
+          "ch6_conn2_max_a": 16.39,
+          "ch15_connsum_max_w": 373.11,
+          "ch18_nvvdd_ba_avg_w": 83.41,
+          "ch18_nvvdd_ba_max_w": 85.94,
+          "ch19_nvvdd_ocp_avg_a": 309.8,
+          "ch19_nvvdd_ocp_max_a": 316.82,
+          "ch20_msvdd_ocp_avg_a": 68.3,
+          "ch20_msvdd_ocp_max_a": 72.78,
+          "perf_reason_counts": {
+            "SW Power Cap": 2
+          },
+          "perf_samples": 2,
+          "nv_samples": 20,
+          "smi_samples": 4,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 401.4,
+            "limit_w": 500.0,
+            "gr_mhz": 1965,
+            "mem_mhz": 9501,
+            "temp_c": 69.72
+          }
+        }
+      },
+      "random_high_power": {
+        "FP16_FP32acc": {
+          "tflops": 124.0,
+          "ms_per_iter": 8.867,
+          "power_avg_w": 448.2,
+          "power_max_w": 499.1,
+          "gr_avg_mhz": 1744.5,
+          "gr_max_mhz": 1755,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 71.8,
+          "nvapi_core_mv_avg": 862.4,
+          "nvapi_core_mv_min": 843.8,
+          "nvapi_core_mv_max": 868.8,
+          "nvapi_s1_hotspot_max_c": 83.0,
+          "nvapi_s6_mem_max_c": 75.1,
+          "ch0_tgp_avg_w": 498.81,
+          "ch0_tgp_max_w": 503.3,
+          "ch5_conn1_max_a": 16.65,
+          "ch6_conn2_max_a": 19.09,
+          "ch15_connsum_max_w": 428.36,
+          "ch18_nvvdd_ba_avg_w": 58.94,
+          "ch18_nvvdd_ba_max_w": 63.64,
+          "ch19_nvvdd_ocp_avg_a": 267.35,
+          "ch19_nvvdd_ocp_max_a": 272.93,
+          "ch20_msvdd_ocp_avg_a": 70.19,
+          "ch20_msvdd_ocp_max_a": 71.81,
+          "perf_reason_counts": {
+            "SW Power Cap": 5
+          },
+          "perf_samples": 5,
+          "nv_samples": 46,
+          "smi_samples": 10,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 498.69,
+            "limit_w": 500.0,
+            "gr_mhz": 1740,
+            "mem_mhz": 9501,
+            "temp_c": 71.75
+          }
+        },
+        "BF16_FP32acc": {
+          "tflops": 126.63,
+          "ms_per_iter": 8.683,
+          "power_avg_w": 458.0,
+          "power_max_w": 495.7,
+          "gr_avg_mhz": 1776.7,
+          "gr_max_mhz": 1785,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 72.6,
+          "nvapi_core_mv_avg": 879.2,
+          "nvapi_core_mv_min": 875.0,
+          "nvapi_core_mv_max": 887.5,
+          "nvapi_s1_hotspot_max_c": 84.0,
+          "nvapi_s6_mem_max_c": 75.9,
+          "ch0_tgp_avg_w": 497.05,
+          "ch0_tgp_max_w": 514.66,
+          "ch5_conn1_max_a": 17.04,
+          "ch6_conn2_max_a": 19.57,
+          "ch15_connsum_max_w": 438.32,
+          "ch18_nvvdd_ba_avg_w": 46.72,
+          "ch18_nvvdd_ba_max_w": 63.62,
+          "ch19_nvvdd_ocp_avg_a": 257.55,
+          "ch19_nvvdd_ocp_max_a": 266.64,
+          "ch20_msvdd_ocp_avg_a": 73.83,
+          "ch20_msvdd_ocp_max_a": 75.71,
+          "perf_reason_counts": {
+            "SW Power Cap": 5
+          },
+          "perf_samples": 5,
+          "nv_samples": 45,
+          "smi_samples": 9,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 495.73,
+            "limit_w": 500.0,
+            "gr_mhz": 1785,
+            "mem_mhz": 9501,
+            "temp_c": 72.59
+          }
+        },
+        "FP16_FP16acc": {
+          "tflops": 126.89,
+          "ms_per_iter": 8.665,
+          "power_avg_w": 482.2,
+          "power_max_w": 500.2,
+          "gr_avg_mhz": 1830.0,
+          "gr_max_mhz": 1845,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 73.3,
+          "nvapi_core_mv_avg": 909.9,
+          "nvapi_core_mv_min": 868.8,
+          "nvapi_core_mv_max": 918.8,
+          "nvapi_s1_hotspot_max_c": 85.2,
+          "nvapi_s6_mem_max_c": 76.7,
+          "ch0_tgp_avg_w": 501.13,
+          "ch0_tgp_max_w": 507.18,
+          "ch5_conn1_max_a": 16.78,
+          "ch6_conn2_max_a": 19.35,
+          "ch15_connsum_max_w": 432.5,
+          "ch18_nvvdd_ba_avg_w": 57.51,
+          "ch18_nvvdd_ba_max_w": 67.38,
+          "ch19_nvvdd_ocp_avg_a": 253.9,
+          "ch19_nvvdd_ocp_max_a": 259.72,
+          "ch20_msvdd_ocp_avg_a": 67.29,
+          "ch20_msvdd_ocp_max_a": 68.53,
+          "perf_reason_counts": {
+            "SW Power Cap": 5
+          },
+          "perf_samples": 5,
+          "nv_samples": 44,
+          "smi_samples": 9,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 500.2,
+            "limit_w": 500.0,
+            "gr_mhz": 1830,
+            "mem_mhz": 9501,
+            "temp_c": 73.31
+          }
+        },
+        "TF32_FP32acc": {
+          "tflops": 65.13,
+          "ms_per_iter": 16.881,
+          "power_avg_w": 477.8,
+          "power_max_w": 497.9,
+          "gr_avg_mhz": 1858.8,
+          "gr_max_mhz": 1860,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 73.6,
+          "nvapi_core_mv_avg": 930.6,
+          "nvapi_core_mv_min": 918.8,
+          "nvapi_core_mv_max": 943.8,
+          "nvapi_s1_hotspot_max_c": 85.1,
+          "nvapi_s6_mem_max_c": 77.1,
+          "ch0_tgp_avg_w": 497.09,
+          "ch0_tgp_max_w": 503.68,
+          "ch5_conn1_max_a": 16.62,
+          "ch6_conn2_max_a": 19.11,
+          "ch15_connsum_max_w": 428.32,
+          "ch18_nvvdd_ba_avg_w": 53.65,
+          "ch18_nvvdd_ba_max_w": 58.58,
+          "ch19_nvvdd_ocp_avg_a": 221.95,
+          "ch19_nvvdd_ocp_max_a": 229.23,
+          "ch20_msvdd_ocp_avg_a": 69.32,
+          "ch20_msvdd_ocp_max_a": 73.86,
+          "perf_reason_counts": {
+            "SW Power Cap": 6
+          },
+          "perf_samples": 6,
+          "nv_samples": 58,
+          "smi_samples": 12,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 494.78,
+            "limit_w": 500.0,
+            "gr_mhz": 1860,
+            "mem_mhz": 9501,
+            "temp_c": 73.75
+          }
+        },
+        "FP32_CUDA": {
+          "tflops": 26.33,
+          "ms_per_iter": 41.751,
+          "power_avg_w": 487.4,
+          "power_max_w": 496.0,
+          "gr_avg_mhz": 1872.7,
+          "gr_max_mhz": 1890,
+          "mem_mhz_seen": [
+            9501
+          ],
+          "pstates_seen": [
+            "P0"
+          ],
+          "temp_max_c": 74.0,
+          "nvapi_core_mv_avg": 936.2,
+          "nvapi_core_mv_min": 918.8,
+          "nvapi_core_mv_max": 950.0,
+          "nvapi_s1_hotspot_max_c": 86.8,
+          "nvapi_s6_mem_max_c": 77.5,
+          "ch0_tgp_avg_w": 494.35,
+          "ch0_tgp_max_w": 507.62,
+          "ch5_conn1_max_a": 16.8,
+          "ch6_conn2_max_a": 19.28,
+          "ch15_connsum_max_w": 432.04,
+          "ch18_nvvdd_ba_avg_w": 63.3,
+          "ch18_nvvdd_ba_max_w": 71.62,
+          "ch19_nvvdd_ocp_avg_a": 267.28,
+          "ch19_nvvdd_ocp_max_a": 276.9,
+          "ch20_msvdd_ocp_avg_a": 60.31,
+          "ch20_msvdd_ocp_max_a": 65.51,
+          "perf_reason_counts": {
+            "SW Power Cap": 7
+          },
+          "perf_samples": 7,
+          "nv_samples": 63,
+          "smi_samples": 13,
+          "post_smi": {
+            "pstate": "P0",
+            "power_w": 494.42,
+            "limit_w": 500.0,
+            "gr_mhz": 1875,
+            "mem_mhz": 9501,
+            "temp_c": 73.97
+          }
+        }
+      }
+    }
+  },
+  "post_vf_check": {
+    "pt80_delta_khz": 75000,
+    "pt96_freq_khz": 2040000,
+    "pt101_freq_khz": 2070000,
+    "pt108_freq_khz": 2145000,
+    "pt131_delta_khz": 0
+  },
+  "watchdog_peaks": {
+    "core_c": 74.0,
+    "hotspot_c": 86.09,
+    "gddr6x_c": 84.91,
+    "polls": 56
+  },
+  "post_reset_status": {
+    "curr_mv": 1075.0,
+    "rel_mv": 1081.25,
+    "alt_mv": 1100.0,
+    "ov_mv": 1100.0,
+    "max_mv": 1081.25,
+    "vmin_mv": 737.5
+  },
+  "post_reset_ctrl": {
+    "pct": 0,
+    "nvvdd_type": 1,
+    "nvvdd_deltas_uv": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "msvdd_type": 3,
+    "msvdd_deltas_uv": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "stock_restored_exact": true
+}

@@ -82,7 +82,29 @@ Applying `REL = +43,750 uV`, `ALT = +25,000 uV`, `OV = +25,000 uV` (MSVDD untouc
 
 ---
 
-## 5. Real-World 85-Minute GTA 6 Gaming Stability Validation
+## 5. First-Ever Full 4-Way Stack `cuBLAS 13` (`8192×8192`) Benchmark (`2×` Tensor + Quadro + Stage-2 `330 A` OCP + `1.125 V`)
+
+Following Round 10 UEFI handoff (leaving `2×` Tensor `SS0=0x88888888, SS1=0x8, READOUT_1=0x0` AND Quadro `0x823808=0x03900888, READOUT_0=0x300` live alongside Stage-2 VIX OCP `500 W / 330 A / 125 W / 21.5 A`, `CUDA Force P2 = Off`, and stock `9501 MHz` P0 VRAM), we executed the complete 4-way stack `cublas64_13.dll` (`8192×8192`) benchmark at both stock `1.08125 V` (Run A) and pure-NVAPI `1.12500 V` (Run B) with a monotonic V/F curve (`pt[0..95]=+75 MHz`, `pt[96]=2070 MHz`, `pt[101]=2115 MHz @ 1081.25 mV`, `pt[108..126]=2190 MHz @ 1125 mV`, fan curve & VRAM untouched). Full sanitized JSON: [`results/bench-full-4way-stack-20261229.json`](../results/bench-full-4way-stack-20261229.json).
+
+| Suite / Kernel (`8192×8192`) | Pre-Stage2 Baseline (`270 A`, `-300 MHz`) | **Run A: 4-Way @ `1.08125 V`** (`clean` / `telem` max `ch19`) | **Run B: 4-Way @ `1.12500 V`** (`clean` / `telem` max `ch19`) | Best Clean Gain vs Baseline |
+| --- | ---: | --- | --- | ---: |
+| `const FP16_FP32acc` (`2×`) | `115.63 TF` | `127.10 TF` (`ch19=312.77 A`) | **`131.78 TF`** (`ch19=352.03 A`, `ch18=97.70 W`) | **`+14.0%`** |
+| `const BF16_FP32acc` (`2×`) | `118.80 TF` | **`138.13 TF`** (`ch19=309.74 A`) | `132.84 TF` (`ch19=306.58 A`, `Vmax=1087.5 mV`) | **`+16.3%`** |
+| `const FP16_FP16acc` | `125.22 TF` | **`139.69 TF`** (`ch19=295.01 A`) | `134.11 TF` (`ch19=295.73 A`) | **`+11.6%`** |
+| `const TF32_FP32acc` (`2×`) | `73.09 TF` | `71.68 TF` (`ch19=280.32 A`) | `71.16 TF` (`ch19=284.06 A`, `Vmax=1093.8 mV`) | `-1.9%` *(stock `9501` vs `10762` MEM)* |
+| `const FP32_CUDA` | `25.23 TF` | **`28.77 TF`** (`ch19=312.62 A`) | `27.70 TF` (`ch19=316.82 A`) | **`+14.0%`** |
+| `rand FP16_FP32acc` (`2×`) | `113.99 TF` | `118.77 TF` (`480.9 W`, `ch19=264.70 A`) | **`119.34 TF`** (`124.00 TF` telem, `488.6 W`, `ch19=272.93 A`) | **`+4.7%`** |
+| `rand BF16_FP32acc` (`2×`) | `117.39 TF` | **`122.63 TF`** (`485.2 W`, `ch19=257.25 A`) | `121.63 TF` (`126.63 TF` telem, `488.1 W`, `ch6=19.57 A`) | **`+4.5%`** |
+| `rand FP16_FP16acc` | `120.51 TF` | **`130.56 TF`** (`498.3 W`, `ch19=251.11 A`) | `125.39 TF` (`497.5 W`, `ch6=19.35 A`) | **`+8.3%`** |
+| `rand TF32_FP32acc` (`2×`) | `62.10 TF` | `64.10 TF` (`67.36 TF` telem, `ch6=19.40 A`) | **`65.10 TF`** (`498.0 W`, `ch19=229.23 A`) | **`+4.8%`** *(+14.6% vs Step 1)* |
+| `rand FP32_CUDA` | `25.07 TF` | `26.27 TF` (`26.90 TF` telem, `ch19=281.24 A`) | **`26.54 TF`** (`497.4 W`, `ch6=19.28 A`) | **`+5.9%`** *(+15.0% vs Step 1)* |
+
+- **Live 4-way telemetry highlights:** `ch19` (`NVVDD` BA OCP) hit **`352.03 A`** transient (`const FP16_FP32acc` Run B) and `309.74–316.82 A` across `const` passes; `ch18` reached **`97.70 W`** (`>93.75 W` stock rated); `ch6` reached **`19.57 A`** (`>19.2 A` stock cap); `ch20` (`MSVDD`) stayed **`<= 92.15 A`** (well below stock `135 A` Row 18).
+- **Thermal watchdog (`56` polls @ `0.5 s`, `0` trips):** watchdog peaks `74.0 °C` core / `86.09 °C` hotspot / `84.91 °C` GDDR6X (per-kernel `20 ms` telemetry hotspot max `86.8 °C`), `stock_restored_exact: true`.
+
+---
+
+## 6. Real-World 85-Minute GTA 6 Gaming Stability Validation
 
 Running `tools/nvapi_volt_unlock.py --target-mv 1125` continuously alongside Stage-2 VIX OCP during an extended **~85-minute GTA 6 gaming session** confirmed sustained real-world operation well above the stock `1.081 V` VRel wall:
 
@@ -97,7 +119,7 @@ Running `tools/nvapi_volt_unlock.py --target-mv 1125` continuously alongside Sta
 
 ---
 
-## 6. Usage & Safety Prerequisites (`tools/nvapi_volt_unlock.py`)
+## 7. Usage & Safety Prerequisites (`tools/nvapi_volt_unlock.py`)
 
 > **Warning — Read before running:** Raising NVVDD past stock `1.081 V` increases die power density and VRM current substantially. On stock Founders Edition air cooling, do **not** exceed `1.125 V` (hard-clamped in code), always keep the `0.5 s` thermal watchdog active (do not pass `--no-watchdog` during gaming or stress testing), and ensure Stage-2 OCP (`Row 13 > 270 A`) is active first so heavy loads do not fake-pass under OCP throttling.
 
