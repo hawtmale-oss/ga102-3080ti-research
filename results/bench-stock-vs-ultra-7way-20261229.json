@@ -1,0 +1,1038 @@
+{
+  "meta": {
+    "date": "2026-12-29",
+    "gpu": "NVIDIA GeForce RTX 3080 Ti Founders Edition (GA102, 10de:2208, SUBSYS 1535:10DE)",
+    "vbios": "94.02.71.00.ca (Stage-2 VIX ampere-relocated-v1: 500 W TGP, 300/330 A NVVDD OCP, 110/125 W NVVDD pwr, 19.0/21.5 A conn1/2; PCIe slot stock 66/78 W; MSVDD Row 18 stock 121.5/135 A)",
+    "driver": "621.47 LEGACY (32.0.16.2147)",
+    "os": "Windows 11 26H2",
+    "sanitized": true,
+    "volatile_nvapi_only": true,
+    "new_knob": "ClkPropTopRelsSetControl (NVAPI 0xCBFF71D0 -> 0xEF3D20EA, RM 0x2080D084, v1: 0x0001075C, rel[0] GPC->XBAR UFXP16.16 @ +0x68; stock 0x0000F330 = 0.95x)"
+  },
+  "isolated_clk_prop_top_rels_l2_sweep": {
+    "timestamp": "2026-12-29 17:21:31",
+    "note": "Fixed GPC = 2010.0 MHz (NVVDD 981.25 mV), XBAR offset +240 MHz; 0.95x -> 1.00x -> 1.05x verified 0 bit errors at MSVDD <=1081.25 mV (XBAR 2100.0 MHz, HW 2099.06 MHz); step 4 (1.08x + +270 MHz + 1100 mV MSVDD, ~2175 MHz target) tripped CUDA Driver error 999 / TDR -> OS reboot (silicon wall!).",
+    "tests": [
+      {
+        "label": "stock_0.95x_x240",
+        "ratio": 0.95,
+        "xbar_off": 240,
+        "write": {
+          "was": "0xf330",
+          "set": "0xf330",
+          "rb": "0xf330",
+          "rc": 0,
+          "noop": true
+        },
+        "m": {
+          "l2_read_gbps": 2382.22,
+          "l2_copy_gbps": 3605.11,
+          "l2_lat_ns": 138.63,
+          "l2_bit_errors": 0,
+          "clks": {
+            "GPC": {
+              "prog": 2010.0,
+              "meas": 1664.78,
+              "hw": 2013.05
+            },
+            "XBAR": {
+              "prog": 1905.0,
+              "meas": 1628.83,
+              "hw": 1904.23
+            },
+            "SYS": {
+              "prog": 1695.0,
+              "meas": 1444.07,
+              "hw": 1696.07
+            },
+            "VID": {
+              "prog": 1770.0,
+              "meas": 1504.0,
+              "hw": null
+            },
+            "DRAM": {
+              "prog": 10731.96,
+              "meas": 10721.27,
+              "hw": 10724.6
+            }
+          },
+          "tel": {
+            "nvvdd_mv_med": 981.25,
+            "msvdd_mv_med": 912.5,
+            "msvdd_mv_max": 912.5,
+            "msvdd_a_max": 60.01,
+            "nvvdd_a_max": 139.84,
+            "tgp_w_med": 206.54,
+            "core_c_max": 54.03,
+            "hot_c_max": 60.59,
+            "tj_c_max": 57.25
+          }
+        }
+      },
+      {
+        "label": "canary_1.00x_x240",
+        "ratio": 1.0,
+        "xbar_off": 240,
+        "write": {
+          "was": "0xf330",
+          "set": "0x10000",
+          "rb": "0x10000",
+          "rc": 0,
+          "noop": false
+        },
+        "m": {
+          "l2_read_gbps": 2516.83,
+          "l2_copy_gbps": 3613.07,
+          "l2_lat_ns": 128.62,
+          "l2_bit_errors": 0,
+          "clks": {
+            "GPC": {
+              "prog": 2010.0,
+              "meas": 2008.02,
+              "hw": 2006.23
+            },
+            "XBAR": {
+              "prog": 2010.0,
+              "meas": 1982.18,
+              "hw": 2007.08
+            },
+            "SYS": {
+              "prog": 1785.0,
+              "meas": 1761.0,
+              "hw": 1782.1
+            },
+            "VID": {
+              "prog": 1860.0,
+              "meas": 1835.99,
+              "hw": null
+            },
+            "DRAM": {
+              "prog": 10731.96,
+              "meas": 10721.27,
+              "hw": 10725.96
+            }
+          },
+          "tel": {
+            "nvvdd_mv_med": 981.25,
+            "msvdd_mv_med": 981.25,
+            "msvdd_mv_max": 981.25,
+            "msvdd_a_max": 69.16,
+            "nvvdd_a_max": 145.22,
+            "tgp_w_med": 219.31,
+            "core_c_max": 54.75,
+            "hot_c_max": 61.72,
+            "tj_c_max": 57.97
+          }
+        }
+      },
+      {
+        "label": "step_1.05x_x240",
+        "ratio": 1.05,
+        "xbar_off": 240,
+        "write": {
+          "was": "0x10000",
+          "set": "0x10ccc",
+          "rb": "0x10ccc",
+          "rc": 0,
+          "noop": false
+        },
+        "m": {
+          "l2_read_gbps": 2644.32,
+          "l2_copy_gbps": 3712.95,
+          "l2_lat_ns": 130.21,
+          "l2_bit_errors": 0,
+          "clks": {
+            "GPC": {
+              "prog": 2010.0,
+              "meas": 2008.14,
+              "hw": 2006.57
+            },
+            "XBAR": {
+              "prog": 2100.0,
+              "meas": 2042.17,
+              "hw": 2099.06
+            },
+            "SYS": {
+              "prog": 1860.0,
+              "meas": 1811.64,
+              "hw": 1858.58
+            },
+            "VID": {
+              "prog": 1950.0,
+              "meas": 1892.17,
+              "hw": null
+            },
+            "DRAM": {
+              "prog": 10731.96,
+              "meas": 10721.27,
+              "hw": 10720.51
+            }
+          },
+          "tel": {
+            "nvvdd_mv_med": 981.25,
+            "msvdd_mv_med": 1081.25,
+            "msvdd_mv_max": 1081.25,
+            "msvdd_a_max": 82.22,
+            "nvvdd_a_max": 150.64,
+            "tgp_w_med": 239.9,
+            "core_c_max": 55.59,
+            "hot_c_max": 62.78,
+            "tj_c_max": 58.78
+          }
+        }
+      }
+    ],
+    "silicon_wall_error": "CUDA Driver error 999 in dtoh",
+    "restore": {
+      "prop": {
+        "was": "0xf330",
+        "set": "0xf330",
+        "rb": "0xf330",
+        "rc": 0,
+        "noop": true
+      },
+      "xbar": {
+        "was_khz": 0,
+        "set_khz": 0,
+        "rb_khz": 0,
+        "noop": true
+      },
+      "rails": {
+        "status": {
+          "NVVDD": {
+            "curr_mv": 887.5,
+            "rel_mv": 1081.25,
+            "alt_mv": 1100.0,
+            "ov_mv": 1100.0,
+            "max_mv": 1081.25,
+            "vmin_mv": 756.25
+          },
+          "MSVDD": {
+            "curr_mv": 875.0,
+            "rel_mv": 1081.25,
+            "alt_mv": 1100.0,
+            "ov_mv": 1100.0,
+            "max_mv": 1081.25,
+            "vmin_mv": 775.0
+          }
+        },
+        "control": {
+          "pct": 0,
+          "rail0_id": 1,
+          "nvvdd_deltas_uv": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rail1_id": 3,
+          "msvdd_deltas_uv": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "same_boot_stock_350w_vs_ultra_7way": {
+    "timestamp": "2026-12-29 17:34:12",
+    "note": "Same-boot controlled comparison; MSVDD strictly stock 1081.25 mV [0]*6 across all tiers; T0 uses true stock GPC VF (0 deltas) & 350 W PL; T1-T3 use monotonic B2 1.125 V VF (+75..+195 MHz); boot-time 2x Tensor & Quadro UEFI unlocks active.",
+    "tiers": {
+      "T0_STOCK_350W": {
+        "config": {
+          "name": "T0_STOCK_350W",
+          "pl_w": 350,
+          "vf": "stock",
+          "xbar": 0,
+          "ratio": 0.95,
+          "mclk": 0,
+          "nvdd_mv": 1081.25,
+          "therm_c": 83.0,
+          "pl_readback_w": 350.0
+        },
+        "vf_summary": {
+          "gpc_monotonic": true,
+          "gpc_1081mv_mhz": 1965.0,
+          "gpc_1125mv_mhz": 1980.0,
+          "mem_p0_mhz": 9501.0,
+          "mem_deltas_khz": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "applied_ratio": {
+          "raw": 62256,
+          "raw_hex": "0x0000F330",
+          "ratio": 0.94995,
+          "is_stock": true
+        },
+        "l2": {
+          "buf_mb": 3.0,
+          "l2_read_gbps_med": 1982.85,
+          "l2_read_gbps_max": 1990.48,
+          "l2_copy_gbps_med": 3006.85,
+          "l2_copy_gbps_max": 3012.07,
+          "l2_lat_ns_med": 155.86,
+          "l2_lat_ns_min": 147.18
+        },
+        "l2_loaded_snap": {
+          "samples": 0
+        },
+        "vram": {
+          "size_mb": 512,
+          "copy_gbps": 816.01,
+          "copy_med_ms": 1.3158,
+          "copy_p99_ms": 1.6005,
+          "copy_p99_over_med_pct": 21.63,
+          "triad_gbps": 824.93,
+          "triad_med_ms": 1.9524,
+          "triad_p99_ms": 2.2415,
+          "pam4_crc_mb": 256,
+          "pam4_rounds": 6,
+          "pam4_bit_errors": 0,
+          "pam4_pass": true
+        },
+        "vram_post_tel": {
+          "core_c": 53.94,
+          "hotspot_c": 65.41,
+          "gddr6x_c": 60.41,
+          "core_mv": 1081.25,
+          "tgp_w": 205.65,
+          "connsum_w": 160.27,
+          "ch18_nvvdd_w": 21.68,
+          "ch19_nvvdd_a": 78.16,
+          "ch20_msvdd_a": 71.81,
+          "ch5_conn1_a": 6.75,
+          "ch6_conn2_a": 6.5
+        },
+        "cublas13": {
+          "4096_BF16_FP32acc": {
+            "tflops": 117.04,
+            "ms_per_iter": 1.174,
+            "gpc_med_mhz": 1830.0,
+            "xbar_med_mhz": 1732.5,
+            "xbar_hw_med_mhz": 1727.28,
+            "sys_med_mhz": 1537.5,
+            "tgp_med_w": 277.94,
+            "tgp_max_w": 349.9,
+            "nvvdd_a_max": 181.8,
+            "msvdd_a_max": 62.8,
+            "core_mv_med": 978.12,
+            "core_c_max": 56.0,
+            "hot_c_max": 62.2,
+            "tj_c_max": 59.0,
+            "samples": 2
+          },
+          "4096_FP16_FP16acc": {
+            "tflops": 118.55,
+            "ms_per_iter": 1.159,
+            "gpc_med_mhz": 1800.0,
+            "xbar_med_mhz": 1702.5,
+            "xbar_hw_med_mhz": 1699.49,
+            "sys_med_mhz": 1507.5,
+            "tgp_med_w": 271.22,
+            "tgp_max_w": 387.1,
+            "nvvdd_a_max": 172.9,
+            "msvdd_a_max": 51.6,
+            "core_mv_med": 946.88,
+            "core_c_max": 56.4,
+            "hot_c_max": 62.3,
+            "tj_c_max": 59.6,
+            "samples": 2
+          },
+          "8192_BF16_FP32acc": {
+            "tflops": 115.36,
+            "ms_per_iter": 9.531,
+            "gpc_med_mhz": 1522.5,
+            "xbar_med_mhz": 1515.0,
+            "xbar_hw_med_mhz": 1510.18,
+            "sys_med_mhz": 1335.0,
+            "tgp_med_w": 350.94,
+            "tgp_max_w": 392.3,
+            "nvvdd_a_max": 201.4,
+            "msvdd_a_max": 62.4,
+            "core_mv_med": 793.75,
+            "core_c_max": 57.4,
+            "hot_c_max": 63.0,
+            "tj_c_max": 60.6,
+            "samples": 4
+          },
+          "8192_FP16_FP32acc": {
+            "tflops": 112.42,
+            "ms_per_iter": 9.78,
+            "gpc_med_mhz": 1470.0,
+            "xbar_med_mhz": 1515.0,
+            "xbar_hw_med_mhz": 1510.45,
+            "sys_med_mhz": 1335.0,
+            "tgp_med_w": 349.68,
+            "tgp_max_w": 354.2,
+            "nvvdd_a_max": 213.1,
+            "msvdd_a_max": 61.4,
+            "core_mv_med": 775.0,
+            "core_c_max": 58.0,
+            "hot_c_max": 63.4,
+            "tj_c_max": 61.2,
+            "samples": 4
+          },
+          "8192_FP16_FP16acc": {
+            "tflops": 119.11,
+            "ms_per_iter": 9.231,
+            "gpc_med_mhz": 1590.0,
+            "xbar_med_mhz": 1515.0,
+            "xbar_hw_med_mhz": 1508.26,
+            "sys_med_mhz": 1335.0,
+            "tgp_med_w": 348.79,
+            "tgp_max_w": 357.6,
+            "nvvdd_a_max": 205.5,
+            "msvdd_a_max": 50.2,
+            "core_mv_med": 825.0,
+            "core_c_max": 58.5,
+            "hot_c_max": 63.9,
+            "tj_c_max": 61.8,
+            "samples": 4
+          },
+          "8192_TF32_FP32acc": {
+            "tflops": 62.29,
+            "ms_per_iter": 17.652,
+            "gpc_med_mhz": 1620.0,
+            "xbar_med_mhz": 1545.0,
+            "xbar_hw_med_mhz": 1537.55,
+            "sys_med_mhz": 1365.0,
+            "tgp_med_w": 353.06,
+            "tgp_max_w": 355.0,
+            "nvvdd_a_max": 182.8,
+            "msvdd_a_max": 56.5,
+            "core_mv_med": 837.5,
+            "core_c_max": 59.0,
+            "hot_c_max": 64.4,
+            "tj_c_max": 62.2,
+            "samples": 6
+          },
+          "8192_FP32_CUDA": {
+            "tflops": 25.19,
+            "ms_per_iter": 43.648,
+            "gpc_med_mhz": 1620.0,
+            "xbar_med_mhz": 1545.0,
+            "xbar_hw_med_mhz": 1539.34,
+            "sys_med_mhz": 1365.0,
+            "tgp_med_w": 349.02,
+            "tgp_max_w": 358.6,
+            "nvvdd_a_max": 227.7,
+            "msvdd_a_max": 46.1,
+            "core_mv_med": 843.75,
+            "core_c_max": 59.1,
+            "hot_c_max": 64.8,
+            "tj_c_max": 63.2,
+            "samples": 7
+          }
+        }
+      },
+      "T1_6WAY_MAX_095X": {
+        "config": {
+          "name": "T1_6WAY_MAX_095X",
+          "pl_w": 500,
+          "vf": "b2",
+          "xbar": 210,
+          "ratio": 0.95,
+          "mclk": 1050,
+          "nvdd_mv": 1125.0,
+          "therm_c": 90.0,
+          "pl_readback_w": 500.0
+        },
+        "vf_summary": {
+          "gpc_monotonic": true,
+          "gpc_1081mv_mhz": 2100.0,
+          "gpc_1125mv_mhz": 2175.0,
+          "mem_p0_mhz": 9501.0,
+          "mem_deltas_khz": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "applied_ratio": {
+          "raw": 62256,
+          "raw_hex": "0x0000F330",
+          "ratio": 0.94995,
+          "is_stock": true
+        },
+        "l2": {
+          "buf_mb": 3.0,
+          "l2_read_gbps_med": 2158.22,
+          "l2_read_gbps_max": 2166.65,
+          "l2_copy_gbps_med": 2925.71,
+          "l2_copy_gbps_max": 2987.36,
+          "l2_lat_ns_med": 142.83,
+          "l2_lat_ns_min": 121.78
+        },
+        "l2_loaded_snap": {
+          "samples": 0
+        },
+        "vram": {
+          "size_mb": 512,
+          "copy_gbps": 910.44,
+          "copy_med_ms": 1.1794,
+          "copy_p99_ms": 1.2073,
+          "copy_p99_over_med_pct": 2.37,
+          "triad_gbps": 921.96,
+          "triad_med_ms": 1.7469,
+          "triad_p99_ms": 2.0591,
+          "pam4_crc_mb": 256,
+          "pam4_rounds": 6,
+          "pam4_bit_errors": 0,
+          "pam4_pass": true
+        },
+        "vram_post_tel": {
+          "core_c": 56.12,
+          "hotspot_c": 67.94,
+          "gddr6x_c": 62.94,
+          "core_mv": 1125.0,
+          "tgp_w": 168.27,
+          "connsum_w": 131.78,
+          "ch18_nvvdd_w": 27.21,
+          "ch19_nvvdd_a": 59.97,
+          "ch20_msvdd_a": 51.83,
+          "ch5_conn1_a": 5.51,
+          "ch6_conn2_a": 5.36
+        },
+        "cublas13": {
+          "4096_BF16_FP32acc": {
+            "tflops": 136.69,
+            "ms_per_iter": 1.005,
+            "gpc_med_mhz": 2175.0,
+            "xbar_med_mhz": 2055.0,
+            "xbar_hw_med_mhz": 2050.58,
+            "sys_med_mhz": 1815.0,
+            "tgp_med_w": 290.76,
+            "tgp_max_w": 290.8,
+            "nvvdd_a_max": 43.3,
+            "msvdd_a_max": 43.0,
+            "core_mv_med": 1125.0,
+            "core_c_max": 56.9,
+            "hot_c_max": 65.1,
+            "tj_c_max": 60.1,
+            "samples": 1
+          },
+          "4096_FP16_FP16acc": {
+            "tflops": 136.34,
+            "ms_per_iter": 1.008,
+            "gpc_med_mhz": 2055.0,
+            "xbar_med_mhz": 1950.0,
+            "xbar_hw_med_mhz": 1944.27,
+            "sys_med_mhz": 1725.0,
+            "tgp_med_w": 470.93,
+            "tgp_max_w": 470.9,
+            "nvvdd_a_max": 229.3,
+            "msvdd_a_max": 62.4,
+            "core_mv_med": 1056.25,
+            "core_c_max": 59.6,
+            "hot_c_max": 64.9,
+            "tj_c_max": 63.4,
+            "samples": 1
+          },
+          "8192_BF16_FP32acc": {
+            "tflops": 136.8,
+            "ms_per_iter": 8.037,
+            "gpc_med_mhz": 1800.0,
+            "xbar_med_mhz": 1710.0,
+            "xbar_hw_med_mhz": 1704.4,
+            "sys_med_mhz": 1515.0,
+            "tgp_med_w": 506.43,
+            "tgp_max_w": 514.8,
+            "nvvdd_a_max": 288.6,
+            "msvdd_a_max": 70.4,
+            "core_mv_med": 893.75,
+            "core_c_max": 62.3,
+            "hot_c_max": 69.2,
+            "tj_c_max": 68.0,
+            "samples": 4
+          },
+          "8192_FP16_FP32acc": {
+            "tflops": 134.01,
+            "ms_per_iter": 8.204,
+            "gpc_med_mhz": 1755.0,
+            "xbar_med_mhz": 1710.0,
+            "xbar_hw_med_mhz": 1703.34,
+            "sys_med_mhz": 1515.0,
+            "tgp_med_w": 505.1,
+            "tgp_max_w": 519.8,
+            "nvvdd_a_max": 285.2,
+            "msvdd_a_max": 64.9,
+            "core_mv_med": 868.75,
+            "core_c_max": 62.6,
+            "hot_c_max": 69.0,
+            "tj_c_max": 67.8,
+            "samples": 4
+          },
+          "8192_FP16_FP16acc": {
+            "tflops": 138.77,
+            "ms_per_iter": 7.924,
+            "gpc_med_mhz": 1845.0,
+            "xbar_med_mhz": 1755.0,
+            "xbar_hw_med_mhz": 1748.26,
+            "sys_med_mhz": 1560.0,
+            "tgp_med_w": 499.62,
+            "tgp_max_w": 502.6,
+            "nvvdd_a_max": 265.2,
+            "msvdd_a_max": 61.9,
+            "core_mv_med": 918.75,
+            "core_c_max": 63.2,
+            "hot_c_max": 70.3,
+            "tj_c_max": 69.2,
+            "samples": 4
+          },
+          "8192_TF32_FP32acc": {
+            "tflops": 72.56,
+            "ms_per_iter": 15.154,
+            "gpc_med_mhz": 1875.0,
+            "xbar_med_mhz": 1770.0,
+            "xbar_hw_med_mhz": 1764.2,
+            "sys_med_mhz": 1575.0,
+            "tgp_med_w": 508.22,
+            "tgp_max_w": 513.2,
+            "nvvdd_a_max": 243.4,
+            "msvdd_a_max": 60.4,
+            "core_mv_med": 937.5,
+            "core_c_max": 63.9,
+            "hot_c_max": 71.3,
+            "tj_c_max": 70.1,
+            "samples": 5
+          },
+          "8192_FP32_CUDA": {
+            "tflops": 29.26,
+            "ms_per_iter": 37.58,
+            "gpc_med_mhz": 1867.5,
+            "xbar_med_mhz": 1762.5,
+            "xbar_hw_med_mhz": 1760.32,
+            "sys_med_mhz": 1567.5,
+            "tgp_med_w": 500.37,
+            "tgp_max_w": 506.3,
+            "nvvdd_a_max": 300.1,
+            "msvdd_a_max": 55.4,
+            "core_mv_med": 937.5,
+            "core_c_max": 64.5,
+            "hot_c_max": 76.3,
+            "tj_c_max": 75.2,
+            "samples": 6
+          }
+        }
+      },
+      "T2_ULTRA_DAILY_100X": {
+        "config": {
+          "name": "T2_ULTRA_DAILY_100X",
+          "pl_w": 500,
+          "vf": "b2",
+          "xbar": 210,
+          "ratio": 1.0,
+          "mclk": 1050,
+          "nvdd_mv": 1125.0,
+          "therm_c": 90.0,
+          "pl_readback_w": 500.0
+        },
+        "vf_summary": {
+          "gpc_monotonic": true,
+          "gpc_1081mv_mhz": 2100.0,
+          "gpc_1125mv_mhz": 2175.0,
+          "mem_p0_mhz": 10551.0,
+          "mem_deltas_khz": [
+            0,
+            0,
+            0,
+            1050000,
+            1050000
+          ]
+        },
+        "applied_ratio": {
+          "raw": 65536,
+          "raw_hex": "0x00010000",
+          "ratio": 1.0,
+          "is_stock": false
+        },
+        "l2": {
+          "buf_mb": 3.0,
+          "l2_read_gbps_med": 2164.47,
+          "l2_read_gbps_max": 2169.93,
+          "l2_copy_gbps_med": 2921.8,
+          "l2_copy_gbps_max": 2944.41,
+          "l2_lat_ns_med": 154.43,
+          "l2_lat_ns_min": 128.64
+        },
+        "l2_loaded_snap": {
+          "samples": 0
+        },
+        "vram": {
+          "size_mb": 512,
+          "copy_gbps": 911.31,
+          "copy_med_ms": 1.1782,
+          "copy_p99_ms": 1.409,
+          "copy_p99_over_med_pct": 19.59,
+          "triad_gbps": 920.88,
+          "triad_med_ms": 1.749,
+          "triad_p99_ms": 2.0081,
+          "pam4_crc_mb": 256,
+          "pam4_rounds": 6,
+          "pam4_bit_errors": 0,
+          "pam4_pass": true
+        },
+        "vram_post_tel": {
+          "core_c": 58.25,
+          "hotspot_c": 70.0,
+          "gddr6x_c": 65.0,
+          "core_mv": 1125.0,
+          "tgp_w": 311.31,
+          "connsum_w": 245.0,
+          "ch18_nvvdd_w": 22.56,
+          "ch19_nvvdd_a": 92.83,
+          "ch20_msvdd_a": 85.67,
+          "ch5_conn1_a": 10.27,
+          "ch6_conn2_a": 10.06
+        },
+        "cublas13": {
+          "4096_BF16_FP32acc": {
+            "tflops": 136.36,
+            "ms_per_iter": 1.008,
+            "gpc_med_mhz": 2175.0,
+            "xbar_med_mhz": 2070.0,
+            "xbar_hw_med_mhz": 2065.16,
+            "sys_med_mhz": 1830.0,
+            "tgp_med_w": 311.31,
+            "tgp_max_w": 311.3,
+            "nvvdd_a_max": 92.8,
+            "msvdd_a_max": 85.7,
+            "core_mv_med": 1125.0,
+            "core_c_max": 58.8,
+            "hot_c_max": 66.9,
+            "tj_c_max": 61.9,
+            "samples": 1
+          },
+          "4096_FP16_FP16acc": {
+            "tflops": 134.36,
+            "ms_per_iter": 1.023,
+            "gpc_med_mhz": 1935.0,
+            "xbar_med_mhz": 1935.0,
+            "xbar_hw_med_mhz": 1923.57,
+            "sys_med_mhz": 1710.0,
+            "tgp_med_w": 452.86,
+            "tgp_max_w": 452.9,
+            "nvvdd_a_max": 146.5,
+            "msvdd_a_max": 49.3,
+            "core_mv_med": 1050.0,
+            "core_c_max": 61.9,
+            "hot_c_max": 67.8,
+            "tj_c_max": 65.4,
+            "samples": 1
+          },
+          "8192_BF16_FP32acc": {
+            "tflops": 136.75,
+            "ms_per_iter": 8.04,
+            "gpc_med_mhz": 1800.0,
+            "xbar_med_mhz": 1800.0,
+            "xbar_hw_med_mhz": 1793.67,
+            "sys_med_mhz": 1590.0,
+            "tgp_med_w": 504.25,
+            "tgp_max_w": 509.6,
+            "nvvdd_a_max": 297.5,
+            "msvdd_a_max": 102.7,
+            "core_mv_med": 887.5,
+            "core_c_max": 63.8,
+            "hot_c_max": 70.5,
+            "tj_c_max": 69.3,
+            "samples": 4
+          },
+          "8192_FP16_FP32acc": {
+            "tflops": 133.11,
+            "ms_per_iter": 8.26,
+            "gpc_med_mhz": 1755.0,
+            "xbar_med_mhz": 1755.0,
+            "xbar_hw_med_mhz": 1747.74,
+            "sys_med_mhz": 1560.0,
+            "tgp_med_w": 497.11,
+            "tgp_max_w": 504.6,
+            "nvvdd_a_max": 284.4,
+            "msvdd_a_max": 70.5,
+            "core_mv_med": 862.5,
+            "core_c_max": 64.1,
+            "hot_c_max": 70.2,
+            "tj_c_max": 69.0,
+            "samples": 4
+          },
+          "8192_FP16_FP16acc": {
+            "tflops": 138.27,
+            "ms_per_iter": 7.952,
+            "gpc_med_mhz": 1845.0,
+            "xbar_med_mhz": 1845.0,
+            "xbar_hw_med_mhz": 1836.55,
+            "sys_med_mhz": 1635.0,
+            "tgp_med_w": 501.14,
+            "tgp_max_w": 512.9,
+            "nvvdd_a_max": 290.3,
+            "msvdd_a_max": 87.2,
+            "core_mv_med": 912.5,
+            "core_c_max": 64.7,
+            "hot_c_max": 71.5,
+            "tj_c_max": 70.3,
+            "samples": 4
+          },
+          "8192_TF32_FP32acc": {
+            "tflops": 72.11,
+            "ms_per_iter": 15.248,
+            "gpc_med_mhz": 1860.0,
+            "xbar_med_mhz": 1860.0,
+            "xbar_hw_med_mhz": 1853.5,
+            "sys_med_mhz": 1650.0,
+            "tgp_med_w": 501.04,
+            "tgp_max_w": 507.5,
+            "nvvdd_a_max": 236.5,
+            "msvdd_a_max": 67.6,
+            "core_mv_med": 925.0,
+            "core_c_max": 65.4,
+            "hot_c_max": 72.2,
+            "tj_c_max": 71.0,
+            "samples": 5
+          },
+          "8192_FP32_CUDA": {
+            "tflops": 27.79,
+            "ms_per_iter": 39.568,
+            "gpc_med_mhz": 1890.0,
+            "xbar_med_mhz": 1890.0,
+            "xbar_hw_med_mhz": 1884.82,
+            "sys_med_mhz": 1680.0,
+            "tgp_med_w": 490.93,
+            "tgp_max_w": 498.2,
+            "nvvdd_a_max": 282.1,
+            "msvdd_a_max": 60.4,
+            "core_mv_med": 943.75,
+            "core_c_max": 65.8,
+            "hot_c_max": 76.2,
+            "tj_c_max": 75.0,
+            "samples": 7
+          }
+        }
+      },
+      "T3_ULTRA_PEAK_105X": {
+        "config": {
+          "name": "T3_ULTRA_PEAK_105X",
+          "pl_w": 500,
+          "vf": "b2",
+          "xbar": 240,
+          "ratio": 1.05,
+          "mclk": 1200,
+          "nvdd_mv": 1125.0,
+          "therm_c": 90.0,
+          "pl_readback_w": 500.0
+        },
+        "vf_summary": {
+          "gpc_monotonic": true,
+          "gpc_1081mv_mhz": 2085.0,
+          "gpc_1125mv_mhz": 2160.0,
+          "mem_p0_mhz": 10551.0,
+          "mem_deltas_khz": [
+            0,
+            0,
+            0,
+            1050000,
+            1050000
+          ]
+        },
+        "applied_ratio": {
+          "raw": 68812,
+          "raw_hex": "0x00010CCC",
+          "ratio": 1.04999,
+          "is_stock": false
+        },
+        "l2": {
+          "buf_mb": 3.0,
+          "l2_read_gbps_med": 1919.14,
+          "l2_read_gbps_max": 2197.65,
+          "l2_copy_gbps_med": 3017.0,
+          "l2_copy_gbps_max": 3026.6,
+          "l2_lat_ns_med": 249.6,
+          "l2_lat_ns_min": 248.73
+        },
+        "l2_loaded_snap": {
+          "samples": 0
+        },
+        "vram": {
+          "size_mb": 512,
+          "copy_gbps": 923.3,
+          "copy_med_ms": 1.1629,
+          "copy_p99_ms": 1.4244,
+          "copy_p99_over_med_pct": 22.48,
+          "triad_gbps": 924.13,
+          "triad_med_ms": 1.7428,
+          "triad_p99_ms": 2.0159,
+          "pam4_crc_mb": 256,
+          "pam4_rounds": 6,
+          "pam4_bit_errors": 0,
+          "pam4_pass": true
+        },
+        "vram_post_tel": {
+          "core_c": 59.53,
+          "hotspot_c": 71.03,
+          "gddr6x_c": 66.03,
+          "core_mv": 1125.0,
+          "tgp_w": 306.77,
+          "connsum_w": 241.61,
+          "ch18_nvvdd_w": 5.56,
+          "ch19_nvvdd_a": 83.72,
+          "ch20_msvdd_a": 79.35,
+          "ch5_conn1_a": 10.02,
+          "ch6_conn2_a": 10.01
+        },
+        "cublas13": {
+          "4096_BF16_FP32acc": {
+            "tflops": 121.59,
+            "ms_per_iter": 1.13,
+            "gpc_med_mhz": 2047.5,
+            "xbar_med_mhz": 2062.5,
+            "xbar_hw_med_mhz": 2059.72,
+            "sys_med_mhz": 1830.0,
+            "tgp_med_w": 364.28,
+            "tgp_max_w": 421.8,
+            "nvvdd_a_max": 204.0,
+            "msvdd_a_max": 79.3,
+            "core_mv_med": 1053.12,
+            "core_c_max": 63.2,
+            "hot_c_max": 69.2,
+            "tj_c_max": 66.8,
+            "samples": 2
+          },
+          "4096_FP16_FP16acc": {
+            "tflops": 121.24,
+            "ms_per_iter": 1.134,
+            "gpc_med_mhz": 1995.0,
+            "xbar_med_mhz": 2055.0,
+            "xbar_hw_med_mhz": 2050.56,
+            "sys_med_mhz": 1822.5,
+            "tgp_med_w": 308.49,
+            "tgp_max_w": 473.1,
+            "nvvdd_a_max": 208.7,
+            "msvdd_a_max": 69.7,
+            "core_mv_med": 1015.62,
+            "core_c_max": 63.5,
+            "hot_c_max": 69.6,
+            "tj_c_max": 66.8,
+            "samples": 2
+          },
+          "8192_BF16_FP32acc": {
+            "tflops": 135.48,
+            "ms_per_iter": 8.116,
+            "gpc_med_mhz": 1770.0,
+            "xbar_med_mhz": 1845.0,
+            "xbar_hw_med_mhz": 1840.08,
+            "sys_med_mhz": 1635.0,
+            "tgp_med_w": 501.66,
+            "tgp_max_w": 523.6,
+            "nvvdd_a_max": 268.8,
+            "msvdd_a_max": 72.8,
+            "core_mv_med": 875.0,
+            "core_c_max": 64.8,
+            "hot_c_max": 71.1,
+            "tj_c_max": 69.9,
+            "samples": 4
+          },
+          "8192_FP16_FP32acc": {
+            "tflops": 133.25,
+            "ms_per_iter": 8.252,
+            "gpc_med_mhz": 1740.0,
+            "xbar_med_mhz": 1822.5,
+            "xbar_hw_med_mhz": 1819.69,
+            "sys_med_mhz": 1612.5,
+            "tgp_med_w": 500.5,
+            "tgp_max_w": 502.9,
+            "nvvdd_a_max": 303.3,
+            "msvdd_a_max": 95.3,
+            "core_mv_med": 856.25,
+            "core_c_max": 65.3,
+            "hot_c_max": 71.5,
+            "tj_c_max": 70.3,
+            "samples": 4
+          },
+          "8192_FP16_FP16acc": {
+            "tflops": 126.34,
+            "ms_per_iter": 8.703,
+            "gpc_med_mhz": 1860.0,
+            "xbar_med_mhz": 1965.0,
+            "xbar_hw_med_mhz": 1955.44,
+            "sys_med_mhz": 1740.0,
+            "tgp_med_w": 492.1,
+            "tgp_max_w": 501.8,
+            "nvvdd_a_max": 256.6,
+            "msvdd_a_max": 68.1,
+            "core_mv_med": 925.0,
+            "core_c_max": 65.9,
+            "hot_c_max": 72.2,
+            "tj_c_max": 71.0,
+            "samples": 4
+          },
+          "8192_TF32_FP32acc": {
+            "tflops": 65.14,
+            "ms_per_iter": 16.878,
+            "gpc_med_mhz": 1890.0,
+            "xbar_med_mhz": 1980.0,
+            "xbar_hw_med_mhz": 1974.59,
+            "sys_med_mhz": 1755.0,
+            "tgp_med_w": 499.16,
+            "tgp_max_w": 504.6,
+            "nvvdd_a_max": 224.4,
+            "msvdd_a_max": 72.0,
+            "core_mv_med": 950.0,
+            "core_c_max": 66.6,
+            "hot_c_max": 72.5,
+            "tj_c_max": 71.3,
+            "samples": 6
+          },
+          "8192_FP32_CUDA": {
+            "tflops": 29.13,
+            "ms_per_iter": 37.75,
+            "gpc_med_mhz": 1860.0,
+            "xbar_med_mhz": 1950.0,
+            "xbar_hw_med_mhz": 1943.02,
+            "sys_med_mhz": 1725.0,
+            "tgp_med_w": 497.86,
+            "tgp_max_w": 509.7,
+            "nvvdd_a_max": 298.2,
+            "msvdd_a_max": 62.1,
+            "core_mv_med": 925.0,
+            "core_c_max": 66.9,
+            "hot_c_max": 76.1,
+            "tj_c_max": 74.9,
+            "samples": 6
+          }
+        }
+      }
+    },
+    "restore": {
+      "ok": true,
+      "errs": [],
+      "xbar_khz": 0,
+      "xbar_ratio": {
+        "raw": 62256,
+        "raw_hex": "0x0000F330",
+        "ratio": 0.94995,
+        "is_stock": true
+      },
+      "mclk_deltas_khz": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nvvdd_max_mv": 1081.25,
+      "msvdd_max_mv": 1081.25,
+      "therm_c": 83.0
+    }
+  }
+}

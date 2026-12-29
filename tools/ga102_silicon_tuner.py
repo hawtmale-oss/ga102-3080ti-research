@@ -6,6 +6,9 @@ Target: NVIDIA GeForce RTX 3080 Ti FE (GA102, Windows 11, Driver 621.47 LEGACY)
 Combines all verified volatile GA102 NVAPI runtime unlocks under one unified 0.5 s watchdog:
   1. Hidden XBARCLK / L2 Cache / SYSCLK / VIDCLK unlock via ClkDomainsSetControl
      (0xF58938F5 -> 0xD14B69CF, RM 0x2080D01C, v2: 0x000261A4, single-dword 0x534 diff guard)
+     + optional conservative GPC->XBAR propagation ratio override via ClkPropTopRelsSetControl
+     (0xCBFF71D0 -> 0xEF3D20EA, RM 0x2080D084, v1: 0x0001075C, single-dword +0x68 diff guard;
+     stock 0.95x=0xF330 default, opt-in hard-clamped [0.95, 1.05] with stock 1081.25 mV MSVDD)
   2. EDCC-safe >1 TB/s GDDR6X MCLK offset via ClientClkVfPointsSetControl
      (0x23F1B133 -> 0x0733E009, RM 0x2080D02D, pt[130..131] only, GPC curve preserved verbatim)
   3. Acoustic thermal target unlock (thermPol[2]: 83 -> 90 C) via ClientThermalPoliciesSetStatus
@@ -23,6 +26,7 @@ Examples:
   python ga102_silicon_tuner.py --status --json
   python ga102_silicon_tuner.py --profile daily
   python ga102_silicon_tuner.py --profile max
+  python ga102_silicon_tuner.py --profile max --xbar-ratio 1.00
   python ga102_silicon_tuner.py --profile max --nvdd-mv 1112.5 --xbar 180 --mclk 1050
   python ga102_silicon_tuner.py --reset
 """
@@ -44,6 +48,8 @@ NVAPI_ALL_CLOCKS_PRIV            = 0x1BD69F49  # v2: 0x00020484 (288 dwords: A[0
 NVAPI_CLK_MEASURE_FREQ           = 0x527FC458  # v1: 0x0001000C ([ver, dom_idx, out_khz])
 NVAPI_CLKDOM_GET_CONTROL         = 0xF58938F5  # v2: 0x000261A4 (hdr=0x124, stride=0x304, mask@+0x08, freq@+0x10C)
 NVAPI_CLKDOM_SET_CONTROL         = 0xD14B69CF  # RM 0x2080D01C (flags=0x44)
+NVAPI_CLK_PROP_RELS_GET_CONTROL  = 0xCBFF71D0  # v1: 0x0001075C (rel[0] GPC->XBAR UFXP16.16 @ +0x68)
+NVAPI_CLK_PROP_RELS_SET_CONTROL  = 0xEF3D20EA  # RM 0x2080D084 (flags=0x44)
 NVAPI_CLIENT_VF_GET_INFO         = 0x507B4B59  # v1: 0x0001182C
 NVAPI_CLIENT_VF_GET_STATUS       = 0x21537AD4  # v1: 0x00011C28
 NVAPI_CLIENT_VF_GET_CONTROL      = 0x23F1B133  # v1: 0x00012420
@@ -74,6 +80,12 @@ CLKDOM_XBAR_DW_OFF = 0x534
 CLKDOM_DRAM_IDX    = 2
 CLKDOM_MODE_AMPERE = 10
 
+CLKPROP_VER          = 0x0001075C
+CLKPROP_SIZE         = 0x1075C   # 0x64 + 255 * 0x108
+CLKPROP_REL0_OFF     = 0x68      # rel[0]: GPC -> XBAR propagation ratio (UFXP16.16)
+STOCK_XBAR_RATIO_FXP = 0x0000F330  # 0.949951x (stock 0.95x)
+MAX_XBAR_RATIO_FXP   = 0x00010CCC  # 1.049988x (1.05x hard ceiling; >=1.08x + +270 MHz TDRs!)
+
 PMON_MASK          = 0x001E9FF7
 STOCK_REL_UV       = 1081250
 STOCK_ALT_UV       = 1100000
@@ -84,6 +96,8 @@ STOCK_THERM_C      = 83.0
 # Hard input clamp limits (cannot be bypassed by CLI flags)
 XBAR_MIN_MHZ       = 0
 XBAR_MAX_MHZ       = 240
+XBAR_RATIO_MIN     = 0.95
+XBAR_RATIO_MAX     = 1.05        # strictly <=1.05x (1.00x conservative daily; MSVDD stays stock 1081.25 mV -> XBAR <=2100 MHz)
 MCLK_MIN_MHZ       = 0
 MCLK_MAX_MHZ       = 1200
 THERM_MIN_C        = 65.0
@@ -113,19 +127,21 @@ CONSOLE_ALL_EVENTS  = (
     CTRL_SHUTDOWN_EVENT,
 )
 
-# Verified profiles
+# Verified profiles (keep stock 0.95x GPC->XBAR ratio by default; opt-in via --xbar-ratio 1.00)
 PROFILES = {
     "daily": {
-        "xbar_mhz": 210,         # 2055 MHz XBAR (+2-3.3% cuBLAS, +7-12% L2 BW, 0 errors)
-        "mclk_mhz": 1050,        # 10551 MHz (21.10 Gbps, 1012.9 GB/s theo; 250 MHz below EDCC onset)
-        "therm_c":  90.0,        # removes premature 83 C acoustic clipping (93/95/98 C untouched)
-        "nvdd_mv":  1081.25,     # stock NVVDD
+        "xbar_mhz":   210,       # up to 2070 MHz XBAR (+2-3.3% cuBLAS, +7-12% L2 BW, 0 errors)
+        "xbar_ratio": 0.95,      # stock 0.95x (0x0000F330); opt-in --xbar-ratio 1.00 for 1:1 tracking
+        "mclk_mhz":   1050,      # 10551 MHz (21.10 Gbps, 1012.9 GB/s theo; 250 MHz below EDCC onset)
+        "therm_c":    90.0,      # removes premature 83 C acoustic clipping (93/95/98 C untouched)
+        "nvdd_mv":    1081.25,   # stock NVVDD
     },
     "max": {
-        "xbar_mhz": 210,
-        "mclk_mhz": 1050,        # safe daily margin; override up to --mclk 1200 for bench runs
-        "therm_c":  90.0,
-        "nvdd_mv":  1125.0,      # requires Stage-2 VIX OCP (>=500 W TGP & >=300 A Row 13)
+        "xbar_mhz":   210,
+        "xbar_ratio": 0.95,      # stock 0.95x default; opt-in --xbar-ratio 1.00 (capped <=2070 MHz @ stock MSVDD)
+        "mclk_mhz":   1050,      # safe daily margin; override up to --mclk 1200 for bench runs
+        "therm_c":    90.0,
+        "nvdd_mv":    1125.0,    # requires Stage-2 VIX OCP (>=500 W TGP & >=300 A Row 13)
     },
 }
 
@@ -163,6 +179,8 @@ class GA102SiliconTuner:
         self._f_meas     = self._opt_fn(NVAPI_CLK_MEASURE_FREQ, [ctypes.c_void_p, ctypes.c_void_p])
         self._f_cd_get   = self._req_fn(NVAPI_CLKDOM_GET_CONTROL, [ctypes.c_void_p, ctypes.c_void_p])
         self._f_cd_set   = self._req_fn(NVAPI_CLKDOM_SET_CONTROL, [ctypes.c_void_p, ctypes.c_void_p])
+        self._f_prop_get = self._opt_fn(NVAPI_CLK_PROP_RELS_GET_CONTROL, [ctypes.c_void_p, ctypes.c_void_p])
+        self._f_prop_set = self._opt_fn(NVAPI_CLK_PROP_RELS_SET_CONTROL, [ctypes.c_void_p, ctypes.c_void_p])
         self._f_vfi      = self._req_fn(NVAPI_CLIENT_VF_GET_INFO, [ctypes.c_void_p, ctypes.c_void_p])
         self._f_vfs      = self._req_fn(NVAPI_CLIENT_VF_GET_STATUS, [ctypes.c_void_p, ctypes.c_void_p])
         self._f_vfc_get  = self._req_fn(NVAPI_CLIENT_VF_GET_CONTROL, [ctypes.c_void_p, ctypes.c_void_p])
@@ -371,6 +389,87 @@ class GA102SiliconTuner:
         return {"was_khz": cur["freq_khz"], "readback_khz": struct.unpack_from("<i", rb, dw_byte)[0], "noop": False}
 
     # -------------------------------------------------------------------------
+    # 1b. GPC->XBAR PROPAGATION RATIO (0xCBFF71D0 -> 0xEF3D20EA, +0x68 GUARD)
+    # -------------------------------------------------------------------------
+    def _clkprop_get_raw(self, mask=0x1):
+        if not self._f_prop_get:
+            return None
+        b = ctypes.create_string_buffer(SAFE_BUF_SZ)
+        struct.pack_into("<II", b, 0, CLKPROP_VER, mask)
+        rc = self._f_prop_get(self.gpu, b)
+        if rc != 0:
+            raise RuntimeError(f"ClkPropTopRelsGetControl(mask=0x{mask:X}) failed rc={rc}")
+        ver_e, msk_e = struct.unpack_from("<II", b, 0)
+        if ver_e != CLKPROP_VER or msk_e != mask:
+            raise RuntimeError(f"ClkPropTopRelsGetControl echo mismatch: ver=0x{ver_e:X}, mask=0x{msk_e:X}")
+        return bytes(b[:CLKPROP_SIZE])
+
+    def get_xbar_prop_ratio(self):
+        raw = self._clkprop_get_raw(0x1)
+        if raw is None:
+            return None
+        val = struct.unpack_from("<I", raw, CLKPROP_REL0_OFF)[0]
+        return {
+            "raw": val,
+            "raw_hex": f"0x{val:08X}",
+            "ratio": round(val / 65536.0, 5),
+            "is_stock": (val == STOCK_XBAR_RATIO_FXP),
+        }
+
+    def set_xbar_prop_ratio(self, ratio):
+        if not self._f_prop_get or not self._f_prop_set:
+            raise RuntimeError("ClkPropTopRels NVAPI interface (0xCBFF71D0/0xEF3D20EA) unavailable on this driver")
+        if ratio < XBAR_RATIO_MIN - 1e-6 or ratio > XBAR_RATIO_MAX + 1e-6:
+            raise ValueError(
+                f"XBAR propagation ratio {ratio:.4f}x outside hard-clamped [{XBAR_RATIO_MIN:.2f}, {XBAR_RATIO_MAX:.2f}] "
+                f"(>=1.08x + +270 MHz TDRs GA102 XBAR fabric)"
+            )
+        if abs(ratio - XBAR_RATIO_MIN) < 1e-4:
+            target_fxp = STOCK_XBAR_RATIO_FXP
+        else:
+            target_fxp = int(round(ratio * 65536.0))
+            target_fxp = min(MAX_XBAR_RATIO_FXP, max(STOCK_XBAR_RATIO_FXP, target_fxp))
+
+        raw1 = self._clkprop_get_raw(0x1)
+        raw2 = self._clkprop_get_raw(0x1)
+        if raw1 != raw2:
+            raise RuntimeError("ClkPropTopRelsGetControl changed between double-reads; refusing write")
+        was_fxp = struct.unpack_from("<I", raw1, CLKPROP_REL0_OFF)[0]
+        if was_fxp == target_fxp:
+            return {
+                "was_hex": f"0x{was_fxp:08X}",
+                "set_hex": f"0x{target_fxp:08X}",
+                "readback_hex": f"0x{was_fxp:08X}",
+                "ratio": round(was_fxp / 65536.0, 5),
+                "noop": True,
+            }
+
+        mut = bytearray(raw1)
+        struct.pack_into("<I", mut, CLKPROP_REL0_OFF, target_fxp)
+        diffs = [o for o in range(0, CLKPROP_SIZE, 4) if raw1[o:o+4] != mut[o:o+4]]
+        if diffs != [CLKPROP_REL0_OFF]:
+            raise RuntimeError(
+                f"SINGLE-DWORD +0x68 DIFF GUARD TRIPPED: diffs={[hex(x) for x in diffs]}, expected [0x68]"
+            )
+
+        buf = ctypes.create_string_buffer(bytes(mut), SAFE_BUF_SZ)
+        rc = self._f_prop_set(self.gpu, buf)
+        if rc != 0:
+            raise RuntimeError(f"ClkPropTopRelsSetControl(0x{target_fxp:08X}) failed rc={rc}")
+
+        rb = self._clkprop_get_raw(0x1)
+        rb_fxp = struct.unpack_from("<I", rb, CLKPROP_REL0_OFF)[0]
+        if rb_fxp != target_fxp:
+            raise RuntimeError(f"XBAR ratio readback mismatch: set 0x{target_fxp:08X}, read 0x{rb_fxp:08X}")
+        return {
+            "was_hex": f"0x{was_fxp:08X}",
+            "set_hex": f"0x{target_fxp:08X}",
+            "readback_hex": f"0x{rb_fxp:08X}",
+            "ratio": round(rb_fxp / 65536.0, 5),
+            "noop": False,
+        }
+
+    # -------------------------------------------------------------------------
     # 2. GDDR6X MCLK OFFSET VIA CLIENT VF POINTS (pt[130..131] ONLY)
     # -------------------------------------------------------------------------
     def _client_vf_mask(self):
@@ -554,6 +653,7 @@ class GA102SiliconTuner:
         clks = self.get_clocks()
         xbar_cd = self.get_clkdom_offset(CLKDOM_XBAR_IDX)
         dram_cd = self.get_clkdom_offset(CLKDOM_DRAM_IDX)
+        xbar_prop = self.get_xbar_prop_ratio()
         vf = self.get_vf_summary()
         vst = self.get_volt_status()
         _, vct = self.get_volt_control()
@@ -565,6 +665,7 @@ class GA102SiliconTuner:
             "clocks": clks,
             "clkdom_xbar": xbar_cd,
             "clkdom_dram": dram_cd,
+            "clk_prop_xbar_ratio": xbar_prop,
             "client_vf": vf,
             "volt_status": vst,
             "volt_control": vct,
@@ -575,21 +676,25 @@ class GA102SiliconTuner:
 
     def reset_all(self):
         errs = []
-        for lbl, fn in (
-            ("XBAR->0",       lambda: self.set_xbar_offset_mhz(0)),
-            ("DRAM_dom->0",   lambda: self.reset_dram_clkdom_if_nonzero()),
-            ("MCLK_vf->0",    lambda: self.set_mclk_offset_mhz(0)),
-            ("NVVDD->stock",  lambda: self.set_nvvdd_target_mv(1081.25, allow_stock_ocp=True)),
-            ("thermPol2->83", lambda: self.set_therm_target_c(STOCK_THERM_C)),
-        ):
+        steps = [
+            ("XBAR_ratio->0.95x", lambda: self.set_xbar_prop_ratio(XBAR_RATIO_MIN) if self._f_prop_set else None),
+            ("XBAR->0",           lambda: self.set_xbar_offset_mhz(0)),
+            ("DRAM_dom->0",       lambda: self.reset_dram_clkdom_if_nonzero()),
+            ("MCLK_vf->0",        lambda: self.set_mclk_offset_mhz(0)),
+            ("NVVDD->stock",      lambda: self.set_nvvdd_target_mv(1081.25, allow_stock_ocp=True)),
+            ("thermPol2->83",     lambda: self.set_therm_target_c(STOCK_THERM_C)),
+        ]
+        for lbl, fn in steps:
             try:
                 fn()
             except Exception as exc:
                 errs.append(f"{lbl}: {exc}")
         time.sleep(0.15)
         st = self.get_full_status()
+        prop_ok = (st["clk_prop_xbar_ratio"] is None) or st["clk_prop_xbar_ratio"]["is_stock"]
         ok = (
             len(errs) == 0
+            and prop_ok
             and st["clkdom_xbar"]["freq_khz"] == 0
             and st["clkdom_dram"]["freq_khz"] == 0
             and all(x == 0 for x in st["client_vf"]["mem_deltas_khz"])
@@ -616,9 +721,11 @@ def print_status(st):
         hw = f" (HW {d['hw_direct_mhz']:.1f})" if d["hw_direct_mhz"] is not None else ""
         return f"{d['prog_mhz']:.1f}/{d['meas_mhz']:.1f}{hw}"
 
+    xp = st.get("clk_prop_xbar_ratio")
+    xp_str = f"{xp['ratio']:.4f}x ({xp['raw_hex']})" if xp else "N/A"
     print(f"=== GA102 Silicon Tuner Status ({st['timestamp']}) ===")
     print(f"CLOCKS (prog/meas MHz) : GPC={fmt_clk('GPC')} | XBAR={fmt_clk('XBAR')} | SYS={fmt_clk('SYS')} | VID={fmt_clk('VID')} | DRAM={fmt_clk('DRAM')} | HOST={c['HOST']['prog_mhz']:.0f} | HUB={c['HUB']['prog_mhz']:.0f}")
-    print(f"OFFSETS                : XBAR={st['clkdom_xbar']['freq_khz']//1000:+d} MHz (mode={st['clkdom_xbar']['mode']}) | DRAM_dom={st['clkdom_dram']['freq_khz']//1000:+d} MHz | MCLK_vf={vf['mem_deltas_khz'][-1]//1000:+d} MHz (P0={vf['mem_p0_mhz']:.0f} MHz) | GPC_VF_mono={vf['gpc_monotonic']} (@1.081V={vf['gpc_1081mv_mhz']:.0f}, @1.125V={vf['gpc_1125mv_mhz']:.0f})")
+    print(f"OFFSETS                : XBAR={st['clkdom_xbar']['freq_khz']//1000:+d} MHz (mode={st['clkdom_xbar']['mode']}, ratio={xp_str}) | DRAM_dom={st['clkdom_dram']['freq_khz']//1000:+d} MHz | MCLK_vf={vf['mem_deltas_khz'][-1]//1000:+d} MHz (P0={vf['mem_p0_mhz']:.0f} MHz) | GPC_VF_mono={vf['gpc_monotonic']} (@1.081V={vf['gpc_1081mv_mhz']:.0f}, @1.125V={vf['gpc_1125mv_mhz']:.0f})")
     print(f"NVVDD (Rail 0)         : curr={vn['curr_mv']:.2f} mV | REL={vn['rel_mv']:.2f} ALT={vn['alt_mv']:.2f} OV={vn['ov_mv']:.2f} MAX={vn['max_mv']:.2f} VMIN={vn['vmin_mv']:.2f} | deltas_uV={vc['nvvdd_deltas_uv']}")
     print(f"MSVDD (Rail 1, Stock)  : curr={vm['curr_mv']:.2f} mV | REL={vm['rel_mv']:.2f} ALT={vm['alt_mv']:.2f} OV={vm['ov_mv']:.2f} MAX={vm['max_mv']:.2f} VMIN={vm['vmin_mv']:.2f} | deltas_uV={vc['msvdd_deltas_uv']}")
     print(f"THERMAL                : thermPol[2] target={st['therm_target_c']:.1f} C | Core={t['core_c']:.2f} C | Hotspot={t['hotspot_c']:.2f} C | GDDR6X Tj={t['gddr6x_c']:.2f} C")
@@ -676,9 +783,10 @@ def main():
     ap.add_argument("--gpu", type=int, default=0, help="Physical GPU index (default 0)")
     ap.add_argument("--status", action="store_true", help="100%% read-only live status & telemetry dump")
     ap.add_argument("--json", action="store_true", help="Output --status as JSON")
-    ap.add_argument("--reset", action="store_true", help="Restore XBAR=0, MCLK=0, NVVDD=1081.25 mV, thermPol[2]=83 C")
+    ap.add_argument("--reset", action="store_true", help="Restore XBAR_ratio=0.95x, XBAR=0, MCLK=0, NVVDD=1081.25 mV, thermPol[2]=83 C")
     ap.add_argument("--profile", choices=("daily", "max"), help="Apply verified 'daily' or 'max' profile")
     ap.add_argument("--xbar", type=int, default=None, help=f"XBARCLK offset MHz (hard-clamped {XBAR_MIN_MHZ}..{XBAR_MAX_MHZ})")
+    ap.add_argument("--xbar-ratio", type=float, default=None, help=f"Opt-in GPC->XBAR propagation ratio via ClkPropTopRels (hard-clamped {XBAR_RATIO_MIN:.2f}..{XBAR_RATIO_MAX:.2f}; stock 0.95, conservative 1.00)")
     ap.add_argument("--mclk", type=int, default=None, help=f"GDDR6X MCLK offset MHz (hard-clamped {MCLK_MIN_MHZ}..{MCLK_MAX_MHZ})")
     ap.add_argument("--therm", type=float, default=None, help=f"Acoustic temp target C (hard-clamped {THERM_MIN_C:.0f}..{THERM_MAX_C:.0f})")
     ap.add_argument("--nvdd-mv", type=float, default=None, help=f"NVVDD limit mV (hard-clamped {NVVDD_MIN_MV:.0f}..{NVVDD_MAX_MV:.0f}, 6.25 mV steps; MSVDD untouched)")
@@ -687,17 +795,20 @@ def main():
     ap.add_argument("--poll-sec", type=float, default=0.5, help="Watchdog poll interval in seconds (default 0.5)")
     args = ap.parse_args()
 
-    has_apply = any(x is not None for x in (args.profile, args.xbar, args.mclk, args.therm, args.nvdd_mv))
+    has_apply = any(x is not None for x in (args.profile, args.xbar, args.xbar_ratio, args.mclk, args.therm, args.nvdd_mv))
     if not (args.status or args.reset or has_apply):
         ap.print_help()
         return 1
     if (args.status and (args.reset or has_apply)) or (args.reset and has_apply):
-        print("ERROR: --status, --reset, and apply flags (--profile/--xbar/--mclk/--therm/--nvdd-mv) are mutually exclusive.", file=sys.stderr)
+        print("ERROR: --status, --reset, and apply flags (--profile/--xbar/--xbar-ratio/--mclk/--therm/--nvdd-mv) are mutually exclusive.", file=sys.stderr)
         return 2
 
     # Validate bounds BEFORE touching NVAPI
     if args.xbar is not None and not (XBAR_MIN_MHZ <= args.xbar <= XBAR_MAX_MHZ):
         print(f"REFUSED: --xbar {args.xbar} outside hard-clamped [{XBAR_MIN_MHZ}, {XBAR_MAX_MHZ}] MHz.", file=sys.stderr)
+        return 2
+    if args.xbar_ratio is not None and not (XBAR_RATIO_MIN - 1e-6 <= args.xbar_ratio <= XBAR_RATIO_MAX + 1e-6):
+        print(f"REFUSED: --xbar-ratio {args.xbar_ratio} outside hard-clamped [{XBAR_RATIO_MIN:.2f}, {XBAR_RATIO_MAX:.2f}] (>=1.08x + +270 MHz TDRs GA102).", file=sys.stderr)
         return 2
     if args.mclk is not None and not (MCLK_MIN_MHZ <= args.mclk <= MCLK_MAX_MHZ):
         print(f"REFUSED: --mclk {args.mclk} outside hard-clamped [{MCLK_MIN_MHZ}, {MCLK_MAX_MHZ}] MHz (EDCC cliff at +1300 MHz).", file=sys.stderr)
@@ -730,10 +841,11 @@ def main():
 
     # Build target configuration from profile + custom overrides
     base_cfg = dict(PROFILES[args.profile]) if args.profile else {}
-    target_xbar  = args.xbar    if args.xbar    is not None else base_cfg.get("xbar_mhz")
-    target_mclk  = args.mclk    if args.mclk    is not None else base_cfg.get("mclk_mhz")
-    target_therm = args.therm   if args.therm   is not None else base_cfg.get("therm_c")
-    target_nvdd  = args.nvdd_mv if args.nvdd_mv is not None else base_cfg.get("nvdd_mv")
+    target_xbar       = args.xbar       if args.xbar       is not None else base_cfg.get("xbar_mhz")
+    target_xbar_ratio = args.xbar_ratio if args.xbar_ratio is not None else base_cfg.get("xbar_ratio")
+    target_mclk       = args.mclk       if args.mclk       is not None else base_cfg.get("mclk_mhz")
+    target_therm      = args.therm      if args.therm      is not None else base_cfg.get("therm_c")
+    target_nvdd       = args.nvdd_mv    if args.nvdd_mv    is not None else base_cfg.get("nvdd_mv")
 
     # Pre-flight safety checks BEFORE writing any NVAPI state
     pre_tel = tuner.get_telemetry()
@@ -815,12 +927,14 @@ def main():
 
     apply_ok = False
     try:
-        print(f"Applying GA102 Silicon Tuner (profile={args.profile or 'custom'}): XBAR={target_xbar} MHz | MCLK={target_mclk} MHz | thermPol[2]={target_therm} C | NVVDD={target_nvdd} mV (MSVDD strictly stock 1081.25 mV)")
+        print(f"Applying GA102 Silicon Tuner (profile={args.profile or 'custom'}): XBAR={target_xbar} MHz | XBAR_ratio={target_xbar_ratio} | MCLK={target_mclk} MHz | thermPol[2]={target_therm} C | NVVDD={target_nvdd} mV (MSVDD strictly stock 1081.25 mV)")
         with nvapi_lock:
             if target_therm is not None:
                 tuner.set_therm_target_c(target_therm)
             if target_xbar is not None:
                 tuner.set_xbar_offset_mhz(target_xbar)
+            if target_xbar_ratio is not None:
+                tuner.set_xbar_prop_ratio(target_xbar_ratio)
             if target_mclk is not None:
                 tuner.set_mclk_offset_mhz(target_mclk)
             if target_nvdd is not None:
