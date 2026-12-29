@@ -2,7 +2,9 @@
 
 Hardware research archive, reproducible same-boot A/B benchmarks, and diagnostic patches from deep silicon/firmware testing on an **NVIDIA GeForce RTX 3080 Ti Founders Edition (`GA102`, `10de:2208`, SUBSYS `153510DE`, VBIOS `94.02.71.00.ca`)**.
 
-> **Zero NVIDIA binaries:** This repository contains **only** text reports, sanitized JSON telemetry, Python benchmark scripts, and source-code patches. No `.rom`, `.bin`, `.efi`, `.sys`, or NVIDIA firmware artifacts are included. All experiments were strictly volatile (zero `FUSE_WDATA`, zero `CMD_WRITE`, zero OTP writes, zero EEPROM flashing).
+![RTX 3080 Ti FE Verified Same-Boot A/B Results](results/ga102-3080ti-fe-results.svg)
+
+> **Zero NVIDIA binaries:** This repository contains **only** text reports, sanitized JSON telemetry, Python benchmark scripts, SVG charts, and source-code patches. No `.rom`, `.bin`, `.efi`, `.sys`, or NVIDIA firmware artifacts are included. All experiments were strictly volatile (zero `FUSE_WDATA`, zero `CMD_WRITE`, zero OTP writes, zero EEPROM flashing).
 
 ---
 
