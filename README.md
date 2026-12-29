@@ -123,6 +123,7 @@ Full write-up in [`reports/xbarclk-gddr6x-and-silicon-closure.md`](reports/xbarc
 |---|---|
 | `benchmarks/bench_opengl_quadro.py` | Zero-dependency Windows Python + OpenGL 4.6 FBO (`1920×1080`) benchmark for `0x823808` Quadro paths (`GL_LINE_SMOOTH`, `GL_LIGHT_MODEL_TWO_SIDE`, wireframe, controls) |
 | `benchmarks/bench_cublas_gemm.py` | Standalone Windows Python + `cublas64_12.dll` `8192×8192` GEMM benchmark (`FP32`, `TF32`, `BF16`, `FP16`) with `nvidia-smi` telemetry & throttle counters |
+| `tools/vix_tdp_wizard.py` | Guided, safety-checked zero-flash Ampere TDP + Stage-2 OCP wizard (`--inspect`, `--dump-rom`, connector-count guard, hard-locked PCIe slot `66/78 W` & MSVDD Row 18, `--dry-run` default presets `mild`/`daily`/`stage2-max`/`extreme-150pct` + `--tdp-pct 100..150`, automatic `reg export` backup & 1-click `UNLOAD-VIX-OVERRIDE.bat`) |
 | `tools/ga102_silicon_tuner.py` | Unified pure-NVAPI runtime tuner (`XBARCLK` `0xD14B69CF` single-dword guard, opt-in `ClkPropTopRels` `--xbar-ratio` `[0.95..1.05]` `0xEF3D20EA` `+0x68` guard, EDCC-safe `MCLK <= +1200 MHz`, `thermPol[2] <= 90 °C`, `NVVDD <= 1.125 V` with `MSVDD` strictly stock `1.08125 V`, Win32 `SetConsoleCtrlHandler` + `0.5 s` thermal/OCP auto-revert watchdog) |
 | `tools/nvapi_volt_unlock.py` | Pure-NVAPI (`0x87C55C8A`) NVVDD rail-limit unlocker (hard-clamped `<=1.125 V`, Stage-2 OCP pre-flight check, `0.5 s` thermal watchdog with auto-revert) |
 | `results/ab-gap-proofs-20261228.json` | Complete same-boot A/B proof JSON (OpenGL Quadro, Tensor LOCKED vs UNLOCKED, `350–500 W` VIX scaling) |
@@ -133,7 +134,7 @@ Full write-up in [`reports/xbarclk-gddr6x-and-silicon-closure.md`](reports/xbarc
 | `results/bench-stock-vs-ultra-7way-20261229.json` | Sanitized isolated `ClkPropTopRels` (`0.95× → 1.00× → 1.05×`, `2,644.3 GB/s` L2 Read) + same-boot `T0_STOCK_350W` vs `T1_6WAY_MAX_095X` vs `T2_ULTRA_DAILY_100X` vs `T3_ULTRA_PEAK_105X` 7-Way Ultra JSON |
 | `results/compat-profile-3080ti-fe-sanitized.json` | Sanitized `tools/collect_compat.py` profile (89 fields, 16 verdicts) |
 | `results/ssdiag-ovr-probe-20261228.txt` | Sanitized Windows `ssdiag 0.9.12 --ovr-race` readback output |
-| `reports/` | Hardware reports & upstream write-ups (`#169`, `#373`, VIX `#51`, `stage2-ocp-and-nvapi-1125mv.md`, `round10-swiff-and-kernel-audit.md`, and `xbarclk-gddr6x-and-silicon-closure.md`) |
+| `reports/` | Hardware reports, companion guide & upstream write-ups (`#169`, `#373`, VIX `#51`, `tdp-vix-companion.md`, `stage2-ocp-and-nvapi-1125mv.md`, `round10-swiff-and-kernel-audit.md`, and `xbarclk-gddr6x-and-silicon-closure.md`) |
 | `patches/ga102-rounds5-9-diag.patch` | Reference diagnostic patch (against `nv-uefi-unlocker` `8b52895`) used for GA102 Rounds 5–9 read/sense controller probing |
 
 ---
@@ -148,14 +149,21 @@ python benchmarks/bench_opengl_quadro.py
 python benchmarks/bench_cublas_gemm.py tensor
 python benchmarks/bench_cublas_gemm.py power
 
-# 3. Unified GA102 Silicon Tuner (XBAR +210 / opt-in --xbar-ratio 0.95..1.05 / EDCC-safe MCLK +1050 / 90 C / optional 1.125 V NVVDD + 0.5 s watchdog)
+# 3. Guided Zero-Flash Ampere TDP & Stage-2 OCP Wizard (see reports/tdp-vix-companion.md; --dry-run is default)
+python tools/vix_tdp_wizard.py --inspect --vix-dir .\vix-tools --verify-sha256
+python tools/vix_tdp_wizard.py --dump-rom stock.rom
+python tools/vix_tdp_wizard.py --preset daily --rom stock.rom --vix-dir .\vix-tools --dry-run
+# Apply (Administrator PowerShell — exports registry backup + writes UNLOAD-VIX-OVERRIDE.bat):
+# python tools/vix_tdp_wizard.py --preset daily --rom stock.rom --vix-dir .\vix-tools --apply --yes
+
+# 4. Unified GA102 Silicon Tuner (XBAR +210 / opt-in --xbar-ratio 0.95..1.05 / EDCC-safe MCLK +1050 / 90 C / optional 1.125 V NVVDD + 0.5 s watchdog)
 python tools/ga102_silicon_tuner.py --status
 python tools/ga102_silicon_tuner.py --profile daily
 python tools/ga102_silicon_tuner.py --profile max
 python tools/ga102_silicon_tuner.py --profile max --xbar-ratio 1.00
 python tools/ga102_silicon_tuner.py --reset
 
-# 4. Standalone Pure-NVAPI NVVDD rail-limit status / 1.125 V unlock / reset
+# 5. Standalone Pure-NVAPI NVVDD rail-limit status / 1.125 V unlock / reset
 python tools/nvapi_volt_unlock.py --status
 python tools/nvapi_volt_unlock.py --target-mv 1125
 python tools/nvapi_volt_unlock.py --reset
